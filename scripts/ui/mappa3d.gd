@@ -1403,6 +1403,8 @@ func _stanza(padre: Node3D, st: Dictionary, angoli: Array, pietra: bool, piani: 
 	var intonacata := pietra and rng.randf() < 0.55
 	var campanile: bool = piani > 1 and st.hex.size() <= 1
 	var h_muri := ALTEZZA_CASA + (piani - 1) * 0.8
+	var due_piani: bool = piani > 1 and st.has("lati2")
+	var h1 := ALTEZZA_CASA if due_piani else h_muri
 	var muri := SurfaceTool.new()
 	muri.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var zoccolo := SurfaceTool.new()
@@ -1428,22 +1430,33 @@ func _stanza(padre: Node3D, st: Dictionary, angoli: Array, pietra: bool, piani: 
 		var perp := (q - p).normalized().orthogonal()
 		if perp.dot(dentro) < 0:
 			perp = -perp
-		var segs: Array = st.lati[i] if i < st.lati.size() else [[0.0, 1.0, "muro"]]
-		for seg in segs:
-			var a := p.lerp(q, float(seg[0]))
-			var b := p.lerp(q, float(seg[1]))
-			if a.distance_to(b) < 0.5:
-				continue
-			match str(seg[2]):
-				"muro":
-					_blocco_uv(muri, a, b, perp, base, base + h_muri, SPESSORE_MURO, p, tile_muro)
-				"finestra":
-					_finestre(muri, vetri, telai, ante, zoccolo, a, b, perp, base, h_muri, p, tile_muro)
-				"porta":
-					_porta(muri, porte, telai, a, b, perp, base, h_muri, p, tile_muro)
-				_:
-					# varco: resta solo l'architrave
-					_blocco_uv(muri, a, b, perp, base + 0.7, base + h_muri, SPESSORE_MURO, p, tile_muro)
+		# piano terra con le sue pareti; se la stanza ha pareti proprie per il primo piano («lati2»), quelle stanno sopra
+		var piani_lati: Array = [[st.lati, base, h1]]
+		if due_piani:
+			piani_lati.append([st.lati2, base + h1, h_muri - h1])
+		for pl in piani_lati:
+			var elenco: Array = pl[0]
+			var b0: float = pl[1]
+			var hh: float = pl[2]
+			var segs: Array = elenco[i] if i < elenco.size() else [[0.0, 1.0, "muro"]]
+			for seg in segs:
+				var a := p.lerp(q, float(seg[0]))
+				var b := p.lerp(q, float(seg[1]))
+				if a.distance_to(b) < 0.5:
+					continue
+				match str(seg[2]):
+					"muro":
+						_blocco_uv(muri, a, b, perp, b0, b0 + hh, SPESSORE_MURO, p, tile_muro)
+					"finestra":
+						_finestre(muri, vetri, telai, ante, zoccolo, a, b, perp, b0, hh, p, tile_muro)
+					"porta":
+						_porta(muri, porte, telai, a, b, perp, b0, hh, p, tile_muro)
+					_:
+						# varco: resta solo l'architrave
+						_blocco_uv(muri, a, b, perp, b0 + 0.7, b0 + hh, SPESSORE_MURO, p, tile_muro)
+		if due_piani:
+			# cornice tra i due piani
+			_blocco_uv(zoccolo, p - perp * 1.3, q - perp * 1.3, perp, base + h1 - 0.04, base + h1 + 0.03, SPESSORE_MURO + 0.012, p, 0.6)
 		# zoccolo e cornicione lungo tutto il lato
 		_blocco_uv(zoccolo, p - perp * 1.2, q - perp * 1.2, perp, base, base + 0.1, SPESSORE_MURO + 0.012, p, 0.6)
 		_blocco_uv(zoccolo, p - perp * 1.5, q - perp * 1.5, perp, base + h_muri - 0.05, base + h_muri, SPESSORE_MURO + 0.015, p, 0.6)

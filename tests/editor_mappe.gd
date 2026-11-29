@@ -99,6 +99,19 @@ func _prova() -> void:
 		ed.annulla()
 	ed.annulla()
 	verifica((ed._angoli(ed.d3.case[-1])[2] as Vector2).distance_to(an[2]) < 1.0, "annulla non ha rimesso l'angolo")
+	# primo piano: le pareti del piano di sopra si cambiano senza toccare il piano terra
+	var stz: Dictionary = ed.d3.case[-1]
+	var terra_prima: String = JSON.stringify(stz.lati)
+	ed.piano_ed = 1
+	var l2: Array = ed._lista_lati(stz)
+	l2[0] = ed._metti_tratto(l2[0], 0.3, 0.7, "finestra")
+	verifica(stz.has("lati2") and JSON.stringify(stz.lati) == terra_prima, "il primo piano ha cambiato il piano terra")
+	var angoli_prima: int = (stz.angoli as Array).size()
+	ed.aggiungi_angolo(ed.d3.case.size() - 1, 0, 0.5)
+	verifica(stz.lati.size() == angoli_prima + 1 and stz.lati2.size() == angoli_prima + 1, "un angolo nuovo non divide entrambi i piani")
+	ed.togli_angolo(ed.d3.case.size() - 1, 1)
+	verifica(stz.lati.size() == angoli_prima and stz.lati2.size() == angoli_prima, "togliere un angolo non unisce entrambi i piani")
+	ed.piano_ed = 0
 	# esporta / importa
 	var pac := DM.pacchetto()
 	verifica(pac.mappe.has("mappa_a") and pac.mappe.has("mappa_a_3d"), "il pacchetto non contiene la mappa A")

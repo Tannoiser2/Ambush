@@ -70,6 +70,16 @@ var tipo_lato := "crest"
 var attrezzo_veg := "albero"
 var raggio_pennello := 90.0
 var attrezzo_ed := "sposta"
+## Piano su cui lavorano muri, finestre e porte: 0 terra, 1 primo piano (le pareti del piano di sopra stanno in «lati2»).
+var piano_ed := 0
+
+## Le pareti del piano che si sta modificando; il primo piano nasce come copia del piano terra.
+func _lista_lati(st: Dictionary) -> Array:
+	if piano_ed == 1:
+		if not st.has("lati2"):
+			st["lati2"] = (st.lati as Array).duplicate(true)
+		return st.lati2
+	return st.lati
 var auto_vegetazione := true
 var mantieni_rettangolo := true
 var stanza_sel := -1
@@ -778,6 +788,9 @@ func _tavolozza() -> void:
 				"angolo_meno": "Tocca un angolo della stanza per toglierlo.",
 			}
 			_spiega(str(spiegazioni.get(attrezzo_ed, "Tocca lungo una parete per cambiarla.")))
+			_titolo_tav("PIANO DELLE PARETI")
+			_scelte([["0", "Terra"], ["1", "Primo piano"]], str(piano_ed), func(v): piano_ed = int(v); _tavolozza(); _rid())
+			_spiega("Muri, finestre, porte e varchi si cambiano sul piano scelto: il primo piano (campanile, case a due piani) ha pareti sue e il piano terra non cambia. Sulla mappa si vedono quelle del piano scelto.")
 			_spunta("Angoli ad angolo retto (la stanza resta un rettangolo)", mantieni_rettangolo, func(v): mantieni_rettangolo = v)
 			_titolo_tav("STANZA SCELTA")
 			_azioni([["Pietra", func(): _materiale_stanza("pietra")], ["Legno", func(): _materiale_stanza("legno")],
@@ -1192,7 +1205,8 @@ func _disegna_edifici(ci: CanvasItem) -> void:
 		for j in an.size():
 			var p: Vector2 = an[j]
 			var q: Vector2 = an[(j + 1) % an.size()]
-			var segs: Array = st.lati[j] if j < st.lati.size() else [[0.0, 1.0, "muro"]]
+			var lista: Array = st.lati2 if (piano_ed == 1 and st.has("lati2")) else st.lati
+			var segs: Array = lista[j] if j < lista.size() else [[0.0, 1.0, "muro"]]
 			for sg in segs:
 				var a := p.lerp(q, float(sg[0]))
 				var b := p.lerp(q, float(sg[1]))
@@ -1953,9 +1967,10 @@ func _edifici(p: Vector2, h: String, inizio: bool) -> void:
 			var lung: float = (an[pv[1]] as Vector2).distance_to(an[(int(pv[1]) + 1) % an.size()])
 			var largo: float = {"finestra": 56.0, "porta": 46.0, "muro": 50.0, "apri": 60.0}[attrezzo_ed] / maxf(lung, 1.0)
 			var tipo: String = {"finestra": "finestra", "porta": "porta", "muro": "muro", "apri": "varco"}[attrezzo_ed]
-			while st.lati.size() < an.size():
-				st.lati.append([[0.0, 1.0, "muro"]])
-			st.lati[pv[1]] = _metti_tratto(st.lati[pv[1]], clampf(float(pv[2]) - largo / 2.0, 0.0, 1.0), clampf(float(pv[2]) + largo / 2.0, 0.0, 1.0), tipo)
+			var lista := _lista_lati(st)
+			while lista.size() < an.size():
+				lista.append([[0.0, 1.0, "muro"]])
+			lista[pv[1]] = _metti_tratto(lista[pv[1]], clampf(float(pv[2]) - largo / 2.0, 0.0, 1.0), clampf(float(pv[2]) + largo / 2.0, 0.0, 1.0), tipo)
 			_aggiorna_info()
 
 ## Inserisce un angolo sulla parete j della stanza i, alla posizione t (0–1): la parete si divide in due.
@@ -1964,20 +1979,24 @@ func aggiungi_angolo(i: int, j: int, t: float) -> void:
 	var an := _angoli(st)
 	t = clampf(t, 0.05, 0.95)
 	var p: Vector2 = (an[j] as Vector2).lerp(an[(j + 1) % an.size()], t)
-	while st.lati.size() < an.size():
-		st.lati.append([[0.0, 1.0, "muro"]])
-	var prima: Array = []
-	var dopo: Array = []
-	for sg in st.lati[j]:
-		var a := float(sg[0])
-		var b := float(sg[1])
-		if a < t:
-			prima.append([snappedf(a / t, 0.001), snappedf(minf(b, t) / t, 0.001), sg[2]])
-		if b > t:
-			dopo.append([snappedf((maxf(a, t) - t) / (1.0 - t), 0.001), snappedf((b - t) / (1.0 - t), 0.001), sg[2]])
+	for chiave in ["lati", "lati2"]:
+		if not st.has(chiave):
+			continue
+		var lista: Array = st[chiave]
+		while lista.size() < an.size():
+			lista.append([[0.0, 1.0, "muro"]])
+		var prima: Array = []
+		var dopo: Array = []
+		for sg in lista[j]:
+			var a := float(sg[0])
+			var b := float(sg[1])
+			if a < t:
+				prima.append([snappedf(a / t, 0.001), snappedf(minf(b, t) / t, 0.001), sg[2]])
+			if b > t:
+				dopo.append([snappedf((maxf(a, t) - t) / (1.0 - t), 0.001), snappedf((b - t) / (1.0 - t), 0.001), sg[2]])
+		lista[j] = prima if not prima.is_empty() else [[0.0, 1.0, "muro"]]
+		lista.insert(j + 1, dopo if not dopo.is_empty() else [[0.0, 1.0, "muro"]])
 	an.insert(j + 1, p)
-	st.lati[j] = prima if not prima.is_empty() else [[0.0, 1.0, "muro"]]
-	st.lati.insert(j + 1, dopo if not dopo.is_empty() else [[0.0, 1.0, "muro"]])
 	_imposta_angoli(st, an)
 
 ## Toglie l'angolo j della stanza i (servono almeno tre angoli): le due pareti diventano una.
@@ -1989,19 +2008,23 @@ func togli_angolo(i: int, j: int) -> void:
 		return
 	var n := an.size()
 	var jp := (j - 1 + n) % n
-	while st.lati.size() < n:
-		st.lati.append([[0.0, 1.0, "muro"]])
 	var l1 := (an[jp] as Vector2).distance_to(an[j])
 	var l2 := (an[j] as Vector2).distance_to(an[(j + 1) % n])
 	var tot := maxf(l1 + l2, 1.0)
 	var k1 := l1 / tot
-	var uniti: Array = []
-	for sg in st.lati[jp]:
-		uniti.append([snappedf(float(sg[0]) * k1, 0.001), snappedf(float(sg[1]) * k1, 0.001), sg[2]])
-	for sg in st.lati[j]:
-		uniti.append([snappedf(k1 + float(sg[0]) * (1.0 - k1), 0.001), snappedf(k1 + float(sg[1]) * (1.0 - k1), 0.001), sg[2]])
-	st.lati[jp] = _metti_tratto(uniti, 0.0, 0.0, "muro")
-	st.lati.remove_at(j)
+	for chiave in ["lati", "lati2"]:
+		if not st.has(chiave):
+			continue
+		var lista: Array = st[chiave]
+		while lista.size() < n:
+			lista.append([[0.0, 1.0, "muro"]])
+		var uniti: Array = []
+		for sg in lista[jp]:
+			uniti.append([snappedf(float(sg[0]) * k1, 0.001), snappedf(float(sg[1]) * k1, 0.001), sg[2]])
+		for sg in lista[j]:
+			uniti.append([snappedf(k1 + float(sg[0]) * (1.0 - k1), 0.001), snappedf(k1 + float(sg[1]) * (1.0 - k1), 0.001), sg[2]])
+		lista[jp] = _metti_tratto(uniti, 0.0, 0.0, "muro")
+		lista.remove_at(j)
 	an.remove_at(j)
 	_imposta_angoli(st, an)
 
