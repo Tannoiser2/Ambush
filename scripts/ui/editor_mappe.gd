@@ -12,6 +12,7 @@ const E = preload("res://scripts/motore/esagoni.gd")
 const DM = preload("res://scripts/motore/dati_mappe.gd")
 const MappaScript = preload("res://scripts/ui/mappa.gd")
 const TerrenoScript = preload("res://scripts/motore/terreno.gd")
+const Effetti3DEd = preload("res://scripts/ui/effetti3d.gd")
 const RAGGIO := 180.5 * 0.6
 
 ## Tipi di terreno che si possono dipingere, nell'ordine della tavolozza, con il colore di sovrapposizione.
@@ -147,6 +148,9 @@ var _bottoni_modo := {}
 var vista3d_box: Control
 var mappa3d_ctrl = null
 var bottone_3d: Button
+var bottone_base: Button
+var base_realistica := false
+var _meteo_prima := true
 var _messaggio: Label
 var _etichetta_sel: Label
 var _barra_strati: Control
@@ -197,6 +201,9 @@ func _ready() -> void:
 	bottone_3d = Tema.bottone("Vista 3D", _alterna_3d, "Guarda la mappa corretta in 3D")
 	bottone_3d.toggle_mode = true
 	r1.add_child(bottone_3d)
+	bottone_base = Tema.bottone("Base: originale", _alterna_base, "In 3D: usa come base la mappa originale o quella rifatta fotorealistica")
+	bottone_base.visible = false
+	r1.add_child(bottone_base)
 	r1.add_child(Tema.bottone("Esporta", esporta, "Salva tutte le mappe corrette in un file da mandare"))
 	r1.add_child(Tema.bottone("Importa", importa, "Carica un file di mappe corrette"))
 	r1.add_child(Tema.bottone("Originale", _chiedi_ripristino, "Butta via le correzioni di questa mappa"))
@@ -517,6 +524,7 @@ func carica(l: String) -> void:
 	_centra()
 	_tavolozza()
 	if vista3d_box.visible:
+		_aggiorna_bottone_base()
 		_ricostruisci_3d()
 	_dici("Mappa %s%s." % [l.to_upper(), " (con correzioni)" if DM.modificata("mappa_" + l) or DM.modificata("mappa_%s_3d" % l) else ""])
 
@@ -2381,11 +2389,31 @@ func _alterna_3d() -> void:
 	strato_dati.visible = not on
 	strato_attrezzi.visible = not on
 	_barra_strati.visible = not on
+	bottone_base.visible = on
 	if on:
+		_meteo_prima = Effetti3DEd.meteo_attivo
+		Effetti3DEd.meteo_attivo = false
+		_aggiorna_bottone_base()
 		_ricostruisci_3d()
 		_dici("Vista 3D: per modificare torna al 2D.")
 	else:
+		Effetti3DEd.meteo_attivo = _meteo_prima
 		_dici("")
+
+func _ha_realistica() -> bool:
+	return ResourceLoader.exists("res://assets/maps/mappa_%s_realistica.jpg" % lettera)
+
+func _aggiorna_bottone_base() -> void:
+	var ha := _ha_realistica()
+	bottone_base.disabled = not ha
+	bottone_base.text = "Base: fotorealistica" if (base_realistica and ha) else "Base: originale"
+	bottone_base.tooltip_text = "In 3D: usa come base la mappa originale o quella rifatta fotorealistica" if ha else "Questa mappa non ha la versione fotorealistica"
+
+func _alterna_base() -> void:
+	base_realistica = not base_realistica
+	_aggiorna_bottone_base()
+	if vista3d_box.visible:
+		_ricostruisci_3d()
 
 ## Anteprima 3D: una partita vuota sulla mappa scelta, con la vista 3D del gioco.
 func _ricostruisci_3d() -> void:
@@ -2398,6 +2426,9 @@ func _ricostruisci_3d() -> void:
 	p.missione["mappa"] = lettera.to_upper()
 	p.terreno = TerrenoScript.new("res://data/mappa_%s.json" % lettera)
 	p.nuova(1, true)
+	# anteprima neutra: la mappa scelta nell'editor, di giorno e senza il tempo di una missione
+	p.s["mappa"] = lettera.to_upper()
+	p.numero = 2
 	# solo la mappa: niente soldati schierati, segnalini, mezzi o modifiche della missione
 	for id in p.s.unita:
 		p.s.unita[id].hex = ""
@@ -2407,10 +2438,12 @@ func _ricostruisci_3d() -> void:
 	var m = MappaScript.new()
 	m.partita = p
 	m.senza_pedine = true
+	m.mappa_realistica = base_realistica and _ha_realistica()
 	vista3d_box.add_child(m)
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mappa3d_ctrl = m
 	m.imposta_3d(true)
+	m.centra()
 
 # ------------------------------------------------------------------ esporta, importa, ripristina
 func esporta() -> void:
@@ -2499,5 +2532,7 @@ func _chiedi_ripristino() -> void:
 	dlg.popup_centered()
 
 func chiudi() -> void:
+	if vista3d_box.visible:
+		Effetti3DEd.meteo_attivo = _meteo_prima
 	chiuso.emit(cambiate)
 	queue_free()
