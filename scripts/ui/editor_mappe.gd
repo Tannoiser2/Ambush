@@ -124,6 +124,10 @@ var strati_attivi := {}
 var segui_modo := true
 var _famiglia_di := {}
 var _famiglie_spente := 0
+## Ogni tipo di terreno si accende e si spegne da solo (casella nella tavolozza); le famiglie sono solo gruppi di tipi.
+var tipi_attivi := {}
+var _spunte_tipo := {}
+var _spunte_famiglia := {}
 var _bottoni_famiglia := {}
 var _bottoni_strato := {}
 var _spunta_segui: CheckBox
@@ -235,6 +239,7 @@ func _ready() -> void:
 		famiglie_attive[f[0]] = true
 		for t in f[2]:
 			_famiglia_di[t] = f[0]
+			tipi_attivi[t] = true
 	for x in STRATI:
 		strati_attivi[x[0]] = false
 	strati_attivi["terreno"] = true
@@ -355,16 +360,6 @@ func _crea_barra_filtri() -> Control:
 	var riga := HFlowContainer.new()
 	riga.add_theme_constant_override("h_separation", 4)
 	riga.add_theme_constant_override("v_separation", 4)
-	riga.add_child(_etichetta_filtro("TERRENO"))
-	for f in FAMIGLIE:
-		var id: String = f[0]
-		var b := _interruttore(str(f[1]), "Mostra e modifica gli esagoni di questa famiglia di terreno", f[3])
-		b.button_pressed = true
-		b.toggled.connect(func(on): attiva_famiglia(id, on))
-		riga.add_child(b)
-		_bottoni_famiglia[id] = b
-	riga.add_child(_azione_filtro("Tutti", func(): imposta_famiglie(true), "Accende tutte le famiglie di terreno"))
-	riga.add_child(_azione_filtro("Nessuno", func(): imposta_famiglie(false), "Spegne tutte le famiglie: poi accendi solo quelle che ti servono"))
 	riga.add_child(_etichetta_filtro("STRATI"))
 	for x in STRATI:
 		var id: String = x[0]
@@ -414,38 +409,63 @@ func _interruttore(t: String, tip: String, colore: Color) -> Button:
 	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 	return b
 
-func famiglia_esagono(h: String) -> String:
-	var t := str(ter.get("esagoni", {}).get(h, {}).get("t", "clear"))
-	return str(_famiglia_di.get(t, "altro"))
+func tipo_esagono(h: String) -> String:
+	return str(ter.get("esagoni", {}).get(h, {}).get("t", "clear"))
 
-## Vero se l'esagono si vede e si può modificare (la sua famiglia di terreno è accesa).
+func famiglia_esagono(h: String) -> String:
+	return str(_famiglia_di.get(tipo_esagono(h), "altro"))
+
+## Vero se l'esagono si vede e si può modificare: il suo tipo di terreno è acceso. Lavorando sugli edifici (o sui
+## piani) gli esagoni di edificio restano sempre accesi, anche se il terreno sotto è spento.
 func esagono_attivo(h: String) -> bool:
 	if _famiglie_spente == 0:
 		return true
-	return bool(famiglie_attive.get(famiglia_esagono(h), true))
+	var t := tipo_esagono(h)
+	if modo in ["edifici", "piani"] and t in ["stone_building", "wood_building", "bunker"]:
+		return true
+	return bool(tipi_attivi.get(t, true))
 
 func _conta_spente() -> void:
 	_famiglie_spente = 0
-	for k in famiglie_attive:
-		if not bool(famiglie_attive[k]):
+	for k in tipi_attivi:
+		if not bool(tipi_attivi[k]):
 			_famiglie_spente += 1
+	# la famiglia è accesa solo se lo sono tutti i suoi tipi
+	for f in FAMIGLIE:
+		var tutti := true
+		for t in f[2]:
+			if not bool(tipi_attivi.get(t, true)):
+				tutti = false
+		famiglie_attive[f[0]] = tutti
 
 func _sync_filtri() -> void:
-	for k in _bottoni_famiglia:
-		(_bottoni_famiglia[k] as Button).set_pressed_no_signal(bool(famiglie_attive.get(k, true)))
+	for t in _spunte_tipo:
+		if is_instance_valid(_spunte_tipo[t]):
+			(_spunte_tipo[t] as CheckBox).set_pressed_no_signal(bool(tipi_attivi.get(t, true)))
+	for k in _spunte_famiglia:
+		if is_instance_valid(_spunte_famiglia[k]):
+			(_spunte_famiglia[k] as CheckBox).set_pressed_no_signal(bool(famiglie_attive.get(k, true)))
 	for k in _bottoni_strato:
 		(_bottoni_strato[k] as Button).set_pressed_no_signal(bool(strati_attivi.get(k, true)))
 
-## Accende o spegne una famiglia di terreno; gli esagoni spenti escono dalla selezione.
-func attiva_famiglia(id: String, on: bool) -> void:
-	if not famiglie_attive.has(id):
+## Accende o spegne un tipo di terreno; gli esagoni spenti escono dalla selezione.
+func attiva_tipo(t: String, on: bool) -> void:
+	if not tipi_attivi.has(t):
 		return
-	famiglie_attive[id] = on
+	tipi_attivi[t] = on
+	_dopo_famiglie()
+
+## Accende o spegne tutti i tipi di un gruppo.
+func attiva_famiglia(id: String, on: bool) -> void:
+	for f in FAMIGLIE:
+		if f[0] == id:
+			for t in f[2]:
+				tipi_attivi[t] = on
 	_dopo_famiglie()
 
 func imposta_famiglie(on: bool) -> void:
-	for k in famiglie_attive:
-		famiglie_attive[k] = on
+	for t in tipi_attivi:
+		tipi_attivi[t] = on
 	_dopo_famiglie()
 
 func _dopo_famiglie() -> void:
@@ -663,6 +683,70 @@ func _scelte(voci: Array, attuale: String, cb: Callable, colori := {}, colonne :
 		griglia.add_child(b)
 
 ## Bottoni semplici (non a scelta) in griglia: voci = [[testo, callable, suggerimento], …].
+## Tipi di terreno raggruppati, ognuno con la sua casella che lo mostra o lo nasconde. Con `con_scelta` accanto alla
+## casella c'è il bottone per dipingere quel tipo; la casella del gruppo accende o spegne tutti i suoi tipi.
+func _lista_tipi(con_scelta: bool) -> void:
+	_spunte_tipo.clear()
+	_spunte_famiglia.clear()
+	var colori := {}
+	for t in TIPI:
+		colori[t[0]] = t[1]
+	var tutti := HBoxContainer.new()
+	tutti.add_theme_constant_override("separation", 4)
+	tavolozza.add_child(tutti)
+	for v in [["Mostra tutti", true], ["Nascondi tutti", false]]:
+		var b := Tema.bottone(str(v[0]), func(): imposta_famiglie(bool(v[1])), "Accende o spegne tutti i tipi di terreno")
+		b.custom_minimum_size = Vector2(102, 30)
+		b.add_theme_font_size_override("font_size", 12)
+		b.clip_text = true
+		tutti.add_child(b)
+	var g := ButtonGroup.new()
+	for f in FAMIGLIE:
+		var fid: String = f[0]
+		var cf := CheckBox.new()
+		cf.text = str(f[1]).to_upper()
+		cf.button_pressed = bool(famiglie_attive.get(fid, true))
+		cf.focus_mode = Control.FOCUS_NONE
+		cf.tooltip_text = "Mostra o nasconde tutti i tipi di questo gruppo"
+		cf.add_theme_font_size_override("font_size", 12)
+		cf.add_theme_color_override("font_color", f[3])
+		cf.add_theme_color_override("font_pressed_color", f[3])
+		cf.add_theme_color_override("font_hover_color", f[3])
+		cf.add_theme_color_override("font_hover_pressed_color", f[3])
+		cf.toggled.connect(func(on): attiva_famiglia(fid, on))
+		tavolozza.add_child(cf)
+		_spunte_famiglia[fid] = cf
+		for t in f[2]:
+			var riga := HBoxContainer.new()
+			riga.add_theme_constant_override("separation", 2)
+			tavolozza.add_child(riga)
+			var c := CheckBox.new()
+			c.button_pressed = bool(tipi_attivi.get(t, true))
+			c.focus_mode = Control.FOCUS_NONE
+			c.tooltip_text = "Mostra o nasconde questo tipo di terreno"
+			c.toggled.connect(func(on): attiva_tipo(str(t), on))
+			riga.add_child(c)
+			_spunte_tipo[t] = c
+			var nome := str(TerrenoScript.NOMI.get(t, t))
+			if con_scelta:
+				var b := Tema.bottone(nome, func(): scegli_tipo(str(t)))
+				b.toggle_mode = true
+				b.button_group = g
+				b.button_pressed = str(t) == tipo_terreno
+				b.custom_minimum_size = Vector2(176, 30)
+				b.add_theme_font_size_override("font_size", 13)
+				b.clip_text = true
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				var c_t: Color = colori.get(t, Color.WHITE)
+				b.add_theme_stylebox_override("normal", Tema.scatola(Color("3b4230"), c_t, 3, 3, 6))
+				b.add_theme_stylebox_override("pressed", Tema.scatola(Color("2a2f20"), Tema.OTTONE, 3, 3, 6))
+				riga.add_child(b)
+			else:
+				var l := Tema.etichetta(nome, Tema.testo, 13, colori.get(t, Color.WHITE))
+				l.clip_text = true
+				l.custom_minimum_size = Vector2(150, 0)
+				riga.add_child(l)
+
 func _azioni(voci: Array, colonne := 2) -> void:
 	var g := GridContainer.new()
 	g.columns = colonne
@@ -723,12 +807,7 @@ func _tavolozza() -> void:
 		"terreno":
 			_sezione_selezione()
 			_titolo_tav("TIPO DI TERRENO")
-			var voci: Array = []
-			var colori := {}
-			for t in TIPI:
-				voci.append([t[0], TerrenoScript.NOMI.get(t[0], t[0])])
-				colori[t[0]] = t[1]
-			_scelte(voci, tipo_terreno, scegli_tipo, colori, 1)
+			_lista_tipi(true)
 			_spunta("Aggiorna alberi e cespugli (bosco e macchia si riempiono, il terreno libero si svuota)", auto_vegetazione, func(v): auto_vegetazione = v)
 			_spunta("Segna con «?» gli esagoni da controllare (stanza 3D su un terreno che non è edificio, o edificio senza stanza)", mostra_sospetti, func(v): mostra_sospetti = v; _rid())
 		"quota":
@@ -860,6 +939,9 @@ func _tavolozza() -> void:
 					var es: Array = g.get("esagoni", [])
 					var s2 := _spiega("%d esagoni: %s\nIngressi: %s" % [es.size(), " ".join(es), ", ".join(g.get("ingressi", [])) if not (g.get("ingressi", []) as Array).is_empty() else "nessuno"])
 					s2.add_theme_color_override("font_color", Tema.KAKI)
+	if modo in ["quota", "ponti", "vegetazione", "edifici", "piani"]:
+		_titolo_tav("TERRENI VISIBILI")
+		_lista_tipi(false)
 	_aggiorna_info()
 
 # ------------------------------------------------------------------ vista 2D
@@ -1200,7 +1282,7 @@ func _disegna_edifici(ci: CanvasItem) -> void:
 	for i in d3.case.size():
 		var st: Dictionary = d3.case[i]
 		var an := _angoli(st)
-		if _famiglie_spente > 0 and not an.is_empty() and not esagono_attivo(esagono_px(_centro_punti(an))):
+		if _famiglie_spente > 0 and not (modo in ["edifici", "piani"]) and not an.is_empty() and not esagono_attivo(esagono_px(_centro_punti(an))):
 			continue
 		var pol := PackedVector2Array()
 		for p in an:
@@ -1372,11 +1454,10 @@ func _applica(p: Vector2, inizio: bool) -> void:
 			_dici("Lo strato di questo modo è spento: accendilo per modificare.")
 		return
 	# esagoni di una famiglia spenta: non si toccano (il riquadro è libero, poi seleziona solo gli accesi)
-	if h != "" and not esagono_attivo(h) and modo in ["terreno", "quota", "ponti", "vegetazione", "piani", "edifici"] \
-			and not (modo in ["terreno", "quota"] and strumento == "riquadro") and (modo != "edifici" or inizio):
+	if h != "" and not esagono_attivo(h) and modo in ["terreno", "quota", "ponti", "vegetazione"] \
+			and not (modo in ["terreno", "quota"] and strumento == "riquadro"):
 		if inizio:
-			_dici("Questo esagono è spento: accendi la sua famiglia di terreno per modificarlo.")
-		_tratto_bloccato = modo == "edifici"
+			_dici("Questo esagono è spento: accendi il suo tipo di terreno per modificarlo.")
 		return
 	if modo == "edifici" and inizio:
 		_tratto_bloccato = false
@@ -1553,15 +1634,10 @@ func _valore_uguale(h: String) -> String:
 ## Sceglie il tipo di terreno; se ci sono esagoni selezionati lo dà a tutti (un solo passo di «Annulla»).
 func scegli_tipo(t: String) -> void:
 	tipo_terreno = t
-	# dipingere un tipo di una famiglia spenta la riaccende, altrimenti l'esagono sparirebbe
-	var fam := str(_famiglia_di.get(t, "altro"))
-	if not bool(famiglie_attive.get(fam, true)):
-		attiva_famiglia(fam, true)
-		var nome := fam
-		for f in FAMIGLIE:
-			if f[0] == fam:
-				nome = str(f[1])
-		_dici("Ho riacceso «%s» per poter dipingere." % nome)
+	# dipingere un tipo spento lo riaccende, altrimenti l'esagono sparirebbe
+	if not bool(tipi_attivi.get(t, true)):
+		attiva_tipo(t, true)
+		_dici("Ho riacceso «%s» per poter dipingere." % TerrenoScript.NOMI.get(t, t))
 	if selezione.is_empty():
 		return
 	_inizia_tratto()

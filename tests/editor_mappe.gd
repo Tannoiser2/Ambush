@@ -402,8 +402,19 @@ func _prove_filtri(ed) -> void:
 	# dipingere un tipo di una famiglia spenta la riaccende
 	ed.modo = "terreno"
 	ed.scegli_tipo("wood_building")
-	verifica(ed.famiglie_attive["edifici"], "scegliere un edificio non ha riacceso la famiglia")
-	verifica(ed.esagono_attivo(edif), "l'edificio non è tornato attivo")
+	verifica(ed.tipi_attivi["wood_building"], "scegliere un edificio non ha riacceso il suo tipo")
+	# ogni tipo ha la sua casella: spegnere «terreno libero» non spegne la strada
+	ed.imposta_famiglie(true)
+	ed.attiva_tipo("clear", false)
+	verifica(not ed.tipi_attivi["clear"] and ed.tipi_attivi["road"] and not ed.famiglie_attive["aperto"], "i tipi non sono indipendenti")
+	# lavorando sugli edifici, gli edifici restano accesi anche se il loro tipo è spento
+	ed.attiva_tipo(str(ed.ter.esagoni[edif].t), false)
+	ed.modo = "terreno"
+	verifica(not ed.esagono_attivo(edif), "l'edificio spento è ancora attivo in modo terreno")
+	ed.modo = "edifici"
+	verifica(ed.esagono_attivo(edif), "in modo edifici l'edificio spento non compare")
+	ed.modo = "terreno"
+	ed.imposta_famiglie(true)
 	# una famiglia diversa in selezione: la spengo e la selezione si svuota di quelli
 	ed.seleziona_esagoni([bosco, libero], "nuova")
 	ed.attiva_famiglia("vegetazione", false)
