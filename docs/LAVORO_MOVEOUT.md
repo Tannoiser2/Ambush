@@ -477,7 +477,7 @@ Ordine scelto: M11, M10, M12, M9.
   quote, senza verde, solo lati).
 
 ## Interfaccia delle azioni (rifatta il 29/11)
-- Pannello basso di `principale.gd` (altezza minima 342, `CARTA_W` 206): **tedeschi** (`_costruisci_scheda`) in tre box con
+- Pannello basso di `principale.gd` (altezza adattiva, `CARTA_W` 206): **tedeschi** (`_costruisci_scheda`) in tre box con
   titolo evidenziato. CHI AGISCE: la faccia della carta originale (`_faccia_carta`, ritaglio della parte alta dell'immagine
   fino alla tabella nera) con sotto la tabella ridisegnata nello stile della carta (`tabella_carta.gd`: riga, colonna e
   cella decisiva evidenziate) e il badge «PARAGRAFO n». PERCHÉ (stretto): numero d'azione evidenziato, motivo, chi vede,
@@ -486,3 +486,9 @@ Ordine scelto: M11, M10, M12, M9.
   americana `_carta_americana`: barra col nome, ritratto sopra, striscia IN/PC/WS/PM, armi e stati sotto) e AZIONI
   (titolo, aiuto, comandi a gruppi). Senza soldato scelto, a fine missione e nello schieramento resta solo AZIONI.
 - Scatti: `tests/visivi/scheda_azioni.gd` (turno tedesco, turno americano, mira, consapevolezza, iniziativa).
+
+## Pannello azioni: barre colorate e altezza adattiva (29/11)
+- `_box_titolato`: ogni box ha una barra colorata col titolo (CHI AGISCE ottone, PERCHÉ azzurro, COSA SUCCEDE rosso, AZIONI verde); il badge del paragrafo sta nella barra di CHI AGISCE.
+- Altezza: il pannello resta ancorato in basso e prende l'altezza del contenuto più alto, con massimo il 30% dell'altezza (170–300); oltre, il testo scorre dentro il box (`_adatta_pannello`). Durante la riproduzione non si restringe nello stesso passo (`_alt_passo`), per non far ballare la mappa.
+- Testo più piccolo (PERCHÉ 12, COSA SUCCEDE 13). Ritratti `assets/volti` raddoppiati (272 e 192 px, Lanczos + nitidezza): i dettagli veri sono quelli dell'originale 136/96.
+- La mappa si centra sul tedesco che agisce (`_riproduci`) e sul soldato americano a inizio turno (`_centra_agente`, una volta per turno).
