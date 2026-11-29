@@ -475,3 +475,14 @@ Ordine scelto: M11, M10, M12, M9.
   la riaccende (`scegli_tipo`). Il bordo giallo «cambiato» vale solo per gli strati accesi.
 - Test: `tests/editor_mappe.gd` (`_prove_filtri`); scatti `tests/visivi/editor_mappe.gd` (11–14: solo edifici, edifici con
   quote, senza verde, solo lati).
+
+## Interfaccia delle azioni (rifatta il 29/11)
+- Pannello basso di `principale.gd` (altezza minima 342, `CARTA_W` 206): **tedeschi** (`_costruisci_scheda`) in tre box con
+  titolo evidenziato. CHI AGISCE: la faccia della carta originale (`_faccia_carta`, ritaglio della parte alta dell'immagine
+  fino alla tabella nera) con sotto la tabella ridisegnata nello stile della carta (`tabella_carta.gd`: riga, colonna e
+  cella decisiva evidenziate) e il badge «PARAGRAFO n». PERCHÉ (stretto): numero d'azione evidenziato, motivo, chi vede,
+  sequenza e descrizione dei paragrafi; niente tabella. COSA SUCCEDE (largo, peso 1,6): solo ciò che accade; la riga
+  «Numero d'azione tedesco» non si ripete (`_scheda_riga`). **Americani** (`box_comandi`): due box, CHI AGISCE (carta
+  americana `_carta_americana`: barra col nome, ritratto sopra, striscia IN/PC/WS/PM, armi e stati sotto) e AZIONI
+  (titolo, aiuto, comandi a gruppi). Senza soldato scelto, a fine missione e nello schieramento resta solo AZIONI.
+- Scatti: `tests/visivi/scheda_azioni.gd` (turno tedesco, turno americano, mira, consapevolezza, iniziativa).

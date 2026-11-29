@@ -35,7 +35,10 @@ var lista_squadra: VBoxContainer
 var barra_cond: Label
 var barra_pv: Label
 var caselle_avv: Array = []
-var box_comandi: VBoxContainer
+var box_comandi: HBoxContainer
+var box_chi_us: Control
+var chi_us_scheda: VBoxContainer
+var chi_us_gruppo: Label
 var box_scheda: HBoxContainer
 var titolo_azioni: Label
 var aiuto_azioni: Label
@@ -54,6 +57,11 @@ var sch_titolo: Label
 var sch_sotto: Label
 var sch_perche_titolo: Label
 var sch_tabella: Control
+var sch_par_box: PanelContainer
+var sch_testa: Control
+var sch_faccia: TextureRect
+var sch_us: VBoxContainer
+var sch_par: Label
 var sch_perche: RichTextLabel
 var sch_esito: RichTextLabel
 var sch_continua: Button
@@ -275,16 +283,42 @@ func _colonna_centrale() -> Control:
 	# Pannello basso: comandi del soldato oppure scheda dell’azione in corso
 	var barra := PanelContainer.new()
 	barra.add_theme_stylebox_override("panel", Tema.pannello_oliva(10))
-	barra.custom_minimum_size = Vector2(0, 226)
-	box_comandi = VBoxContainer.new()
-	box_comandi.add_theme_constant_override("separation", 4)
+	barra.custom_minimum_size = Vector2(0, 342)
+	box_comandi = HBoxContainer.new()
+	box_comandi.add_theme_constant_override("separation", 8)
 	barra.add_child(box_comandi)
-	titolo_azioni = Tema.etichetta("", Tema.testo_bold, 18, Color(C_CHIARO))
-	box_comandi.add_child(titolo_azioni)
-	aiuto_azioni = Tema.etichetta("", Tema.testo, 15, Tema.KAKI_SPENTO)
+	# CHI AGISCE: la scheda del soldato, come nella colonna di sinistra
+	var chi_us := VBoxContainer.new()
+	chi_us.custom_minimum_size = Vector2(CARTA_W + 4, 0)
+	chi_us.add_theme_constant_override("separation", 3)
+	chi_us.add_child(Tema.etichetta("CHI AGISCE", Tema.testo_bold, 12, Tema.OTTONE))
+	chi_us_scheda = VBoxContainer.new()
+	chi_us.add_child(chi_us_scheda)
+	chi_us_gruppo = Tema.etichetta("", Tema.testo, 13, Tema.KAKI_SPENTO)
+	chi_us_gruppo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chi_us.add_child(chi_us_gruppo)
+	var chi_wrap := HBoxContainer.new()
+	chi_wrap.add_theme_constant_override("separation", 8)
+	chi_wrap.add_child(chi_us)
+	chi_wrap.add_child(_divisore())
+	box_chi_us = chi_wrap
+	box_comandi.add_child(chi_wrap)
+	# AZIONI: titolo, aiuto e comandi a gruppi
+	var az := VBoxContainer.new()
+	az.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	az.add_theme_constant_override("separation", 4)
+	var az_riga := HBoxContainer.new()
+	az_riga.add_theme_constant_override("separation", 10)
+	az_riga.add_child(Tema.etichetta("AZIONI", Tema.testo_bold, 12, Tema.OTTONE))
+	titolo_azioni = Tema.etichetta("", Tema.testo_bold, 17, Color(C_CHIARO))
+	titolo_azioni.clip_text = true
+	titolo_azioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	az_riga.add_child(titolo_azioni)
+	az.add_child(az_riga)
+	aiuto_azioni = Tema.etichetta("", Tema.testo, 14, Tema.KAKI_SPENTO)
 	aiuto_azioni.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	aiuto_azioni.custom_minimum_size = Vector2(600, 0)
-	box_comandi.add_child(aiuto_azioni)
+	aiuto_azioni.custom_minimum_size = Vector2(300, 0)
+	az.add_child(aiuto_azioni)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -293,7 +327,8 @@ func _colonna_centrale() -> Control:
 	flusso_azioni.add_theme_constant_override("h_separation", 6)
 	flusso_azioni.add_theme_constant_override("v_separation", 6)
 	sc.add_child(flusso_azioni)
-	box_comandi.add_child(sc)
+	az.add_child(sc)
+	box_comandi.add_child(az)
 	box_scheda = _costruisci_scheda()
 	box_scheda.visible = false
 	barra.add_child(box_scheda)
@@ -302,46 +337,76 @@ func _colonna_centrale() -> Control:
 
 func _costruisci_scheda() -> HBoxContainer:
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 8)
-	# CHI
+	hb.add_theme_constant_override("separation", 6)
+	# CHI AGISCE: ritratto, nome e, per i tedeschi, la carta azione con il paragrafo evidenziato
 	var chi := VBoxContainer.new()
-	chi.custom_minimum_size = Vector2(150, 0)
-	chi.add_theme_constant_override("separation", 2)
-	chi.add_child(Tema.etichetta("CHI AGISCE", Tema.testo_bold, 12, Tema.OTTONE))
+	chi.custom_minimum_size = Vector2(CARTA_W + 4, 0)
+	chi.add_theme_constant_override("separation", 3)
+	var intest := HBoxContainer.new()
+	intest.add_theme_constant_override("separation", 8)
+	var chi_et := Tema.etichetta("CHI AGISCE", Tema.testo_bold, 12, Tema.OTTONE)
+	chi_et.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	intest.add_child(chi_et)
+	# il numero di paragrafo letto sulla carta, ben visibile
+	sch_par_box = PanelContainer.new()
+	sch_par_box.add_theme_stylebox_override("panel", Tema.scatola(Tema.OTTONE, Color("fff3c4"), 2, 3, 6))
+	sch_par = Tema.etichetta("", Tema.stencil, 15, Color("1c1f16"))
+	sch_par_box.add_child(sch_par)
+	intest.add_child(sch_par_box)
+	chi.add_child(intest)
+	var testa := HBoxContainer.new()
+	sch_testa = testa
+	testa.add_theme_constant_override("separation", 8)
 	sch_pedina = TextureRect.new()
-	sch_pedina.custom_minimum_size = Vector2(72, 72)
+	sch_pedina.custom_minimum_size = Vector2(52, 52)
 	sch_pedina.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sch_pedina.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sch_pedina.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	chi.add_child(sch_pedina)
-	sch_titolo = Tema.etichetta("", Tema.stencil, 20, Color(C_CHIARO))
+	sch_pedina.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	testa.add_child(sch_pedina)
+	var tt := VBoxContainer.new()
+	tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tt.add_theme_constant_override("separation", 1)
+	sch_titolo = Tema.etichetta("", Tema.stencil, 18, Color(C_CHIARO))
 	sch_titolo.custom_minimum_size = Vector2(150, 0)
 	sch_titolo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	chi.add_child(sch_titolo)
-	sch_sotto = Tema.etichetta("", Tema.testo, 14, Tema.KAKI_SPENTO)
+	tt.add_child(sch_titolo)
+	sch_sotto = Tema.etichetta("", Tema.testo, 12, Tema.KAKI_SPENTO)
 	sch_sotto.custom_minimum_size = Vector2(150, 0)
 	sch_sotto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	chi.add_child(sch_sotto)
+	tt.add_child(sch_sotto)
+	testa.add_child(tt)
+	chi.add_child(testa)
+	# carta tedesca: la faccia originale (titolo, immagine, caratteristiche) e sotto la tabella con la casella evidenziata
+	sch_faccia = TextureRect.new()
+	sch_faccia.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sch_faccia.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sch_faccia.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	chi.add_child(sch_faccia)
+	sch_tabella = TabellaScript.new()
+	sch_tabella.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	chi.add_child(sch_tabella)
+	sch_us = VBoxContainer.new()
+	chi.add_child(sch_us)
 	hb.add_child(chi)
 	hb.add_child(_divisore())
-	# PERCHÉ
+	# PERCHÉ: stretto; numero d’azione, motivo e paragrafi letti
 	var perche := VBoxContainer.new()
 	perche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	perche.custom_minimum_size = Vector2(240, 0)
+	perche.size_flags_stretch_ratio = 1.0
+	perche.custom_minimum_size = Vector2(170, 0)
 	perche.add_theme_constant_override("separation", 2)
 	sch_perche_titolo = Tema.etichetta("PERCHÉ", Tema.testo_bold, 12, Tema.OTTONE)
 	sch_perche_titolo.clip_text = true
-	sch_perche_titolo.custom_minimum_size = Vector2(240, 0)
 	perche.add_child(sch_perche_titolo)
-	sch_tabella = TabellaScript.new()
-	perche.add_child(sch_tabella)
-	sch_perche = _testo_ricco(15)
+	sch_perche = _testo_ricco(14)
 	perche.add_child(sch_perche)
 	hb.add_child(perche)
 	hb.add_child(_divisore())
-	# COSA SUCCEDE
+	# COSA SUCCEDE: largo
 	var esito := VBoxContainer.new()
-	esito.custom_minimum_size = Vector2(300, 0)
+	esito.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	esito.size_flags_stretch_ratio = 1.6
+	esito.custom_minimum_size = Vector2(250, 0)
 	esito.add_theme_constant_override("separation", 2)
 	esito.add_child(Tema.etichetta("COSA SUCCEDE", Tema.testo_bold, 12, Tema.OTTONE))
 	sch_esito = _testo_ricco(15)
@@ -351,10 +416,10 @@ func _costruisci_scheda() -> HBoxContainer:
 	hb.add_child(_divisore())
 	# comandi della riproduzione
 	var bt := VBoxContainer.new()
-	bt.custom_minimum_size = Vector2(150, 0)
+	bt.custom_minimum_size = Vector2(128, 0)
 	bt.add_theme_constant_override("separation", 5)
 	sch_continua = Tema.bottone("Continua", _premi_continua, "Spazio o Invio")
-	sch_continua.custom_minimum_size = Vector2(150, 56)
+	sch_continua.custom_minimum_size = Vector2(128, 56)
 	sch_continua.add_theme_font_size_override("font_size", 20)
 	bt.add_child(sch_continua)
 	sch_modo = Tema.bottone("", _cambia_modo, "Passo passo: ti fermi a ogni fase e a ogni soldato. Automatico: scorre da solo.")
@@ -599,6 +664,8 @@ func _aggiorna_squadra() -> void:
 		lista_squadra.add_child(_riga_soldato(a, a.id in selezione and not riproducendo, a.id in di_turno, in_round))
 
 var _volti: Dictionary = {}
+## Larghezza della carta mostrata in CHI AGISCE (tedeschi e americani).
+const CARTA_W := 206
 
 ## Ritratto del soldato (assets/volti/us_<id>.jpg) o, se manca, uno dei volti di riserva per i rimpiazzi.
 func _volto(a: Dictionary) -> Texture2D:
@@ -682,6 +749,21 @@ func _riga_soldato(a: Dictionary, sel: bool, turno: bool, in_round: bool) -> Con
 		righe.append("Superstite dell’imboscata, da portare in salvo")
 	else:
 		righe.append("IN %d · PC %d · WS %+d · PM %d" % [int(a.IN), int(a.PC), int(a.WS), p.effettivo_mpa(a)])
+	var armi: Array = _armi_soldato(a)
+	if not armi.is_empty():
+		righe.append(" · ".join(armi))
+	var info := Tema.etichetta("\n".join(righe), Tema.testo, 13, Tema.INCHIOSTRO_TENUE)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("line_spacing", -3)
+	vb.add_child(info)
+	var stati := _chips_soldato(a, in_round)
+	if stati.get_child_count() > 0:
+		vb.add_child(stati)
+	return pc
+
+## Armi e munizioni del soldato, una voce ciascuna.
+func _armi_soldato(a: Dictionary) -> Array:
 	var armi: Array = []
 	for arma in a.armi:
 		var n: String = T.ARMI.get(arma.tipo, {}).get("breve", arma.tipo)
@@ -699,13 +781,10 @@ func _riga_soldato(a: Dictionary, sel: bool, turno: bool, in_round: bool) -> Con
 	var gr := int(a.munizioni.get("granata", 0))
 	if gr > 0:
 		armi.append("%d granat%s" % [gr, "a" if gr == 1 else "e"])
-	if not armi.is_empty():
-		righe.append(" · ".join(armi))
-	var info := Tema.etichetta("\n".join(righe), Tema.testo, 13, Tema.INCHIOSTRO_TENUE)
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("line_spacing", -3)
-	vb.add_child(info)
+	return armi
+
+## Chip di stato del soldato (postura, ferito, comando, panico…).
+func _chips_soldato(a: Dictionary, in_round: bool) -> HFlowContainer:
 	var stati := HFlowContainer.new()
 	stati.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stati.add_theme_constant_override("h_separation", 3)
@@ -758,8 +837,74 @@ func _riga_soldato(a: Dictionary, sel: bool, turno: bool, in_round: bool) -> Con
 			stati.add_child(_chip("consapevole", Color("4f6a3a")))
 	if not a.get("prigionieri", []).is_empty():
 		stati.add_child(_chip("%d prigionier%s" % [a.prigionieri.size(), "o" if a.prigionieri.size() == 1 else "i"], Color("49586b")))
-	if stati.get_child_count() > 0:
-		vb.add_child(stati)
+	return stati
+
+## Carta americana, nello stile di quelle tedesche: titolo, immagine sopra, caratteristiche sotto.
+func _carta_americana(a: Dictionary) -> Control:
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(CARTA_W, 0)
+	pc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_theme_stylebox_override("panel", Tema.scatola(Color("0d0d0b"), Color("3c4a2a"), 2, 7, 0))
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 0)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_child(vb)
+	# titolo
+	var tit := PanelContainer.new()
+	tit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tit.add_theme_stylebox_override("panel", Tema.scatola(Color("6b7b45"), Color.TRANSPARENT, 0, 6, 6))
+	var th := HBoxContainer.new()
+	th.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var n1 := Tema.etichetta("US %s" % a.lettera, Tema.stencil, 16, Color("f4f0dc"))
+	th.add_child(n1)
+	var n2 := Tema.etichetta(str(a.nome).to_upper(), Tema.testo_bold, 15, Color("f4f0dc"))
+	n2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n2.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	th.add_child(n2)
+	tit.add_child(th)
+	vb.add_child(tit)
+	# immagine
+	var volto := _volto(a)
+	var img := TextureRect.new()
+	img.texture = volto
+	img.custom_minimum_size = Vector2(CARTA_W, 136)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if a.stato == "morto":
+		img.modulate = Color(0.45, 0.45, 0.45)
+	elif a.get("ferito", false):
+		img.modulate = Color(1.0, 0.8, 0.76)
+	vb.add_child(img)
+	# caratteristiche
+	var strip := PanelContainer.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_theme_stylebox_override("panel", Tema.scatola(Color("6b7b45"), Color.TRANSPARENT, 0, 0, 4))
+	var sl := Tema.etichetta("IN %d   PC %d   WS %+d   PM %d" % [int(a.IN), int(a.PC), int(a.WS), p.effettivo_mpa(a)] if not a.get("senza_carta", false) else "Superstite da portare in salvo",
+		Tema.testo_bold, 14, Color("f4f0dc"))
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.clip_text = true
+	strip.add_child(sl)
+	vb.add_child(strip)
+	var basso := PanelContainer.new()
+	basso.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	basso.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	basso.add_theme_stylebox_override("panel", Tema.scatola(Color("0d0d0b"), Color.TRANSPARENT, 0, 0, 6))
+	var bv := VBoxContainer.new()
+	bv.add_theme_constant_override("separation", 3)
+	bv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	basso.add_child(bv)
+	var armi: Array = _armi_soldato(a)
+	var dove := "fuori mappa" if a.stato == "fuori" else ("uscito" if a.stato == "uscito" else str(a.hex) + (" · piano superiore" if p.piano(a) > 0 else ""))
+	var l_armi := Tema.etichetta((" · ".join(armi) if not armi.is_empty() else "Nessuna arma") + "\n" + dove, Tema.testo, 13, Color("e9e3cc"))
+	l_armi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l_armi.custom_minimum_size = Vector2(CARTA_W - 12, 0)
+	bv.add_child(l_armi)
+	var chips := _chips_soldato(a, _S().get("fase", "") == "round")
+	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bv.add_child(chips)
+	vb.add_child(basso)
 	return pc
 
 func _chip(testo: String, colore: Color) -> Control:
@@ -826,6 +971,7 @@ func _aggiorna_azioni() -> void:
 	box_comandi.visible = not riproducendo
 	if riproducendo:
 		return
+	box_chi_us.visible = false
 	for c in flusso_azioni.get_children():
 		c.queue_free()
 	_gruppo_box = null
@@ -878,10 +1024,13 @@ func _aggiorna_azioni() -> void:
 	var prefisso := ""
 	if p.fase_round() and p.puo_agire(a, true) == "":
 		prefisso = "TOCCA A TE: "
+	_chi_us_mostra(a, nomi)
 	if selezione.size() > 1:
 		titolo_azioni.text = "GRUPPO %s · %s · %s" % [", ".join(nomi), dove, T.NOMI_POSTURA[a.postura]]
+	elif prefisso != "":
+		titolo_azioni.text = "TOCCA A TE"
 	else:
-		titolo_azioni.text = "%s%s %s · %s · %s" % [prefisso, a.lettera, str(a.nome).to_upper(), dove, T.NOMI_POSTURA[a.postura]]
+		titolo_azioni.text = "AZIONI DI %s" % str(a.nome).to_upper()
 	var err := p.puo_agire(a, true)
 	if p.s.fase == "operazioni":
 		_azioni_operazioni(a)
@@ -896,6 +1045,17 @@ func _aggiorna_azioni() -> void:
 	_azioni_missione()
 	if _ultimo_esito != "":
 		aiuto_azioni.text = _ultimo_esito + "\n" + aiuto_azioni.text
+
+## CHI AGISCE per gli americani: carta nello stile di quelle tedesche (immagine sopra, caratteristiche sotto).
+func _chi_us_mostra(a: Dictionary, nomi: Array) -> void:
+	for c in chi_us_scheda.get_children():
+		c.queue_free()
+	box_chi_us.visible = not a.is_empty()
+	if a.is_empty():
+		return
+	chi_us_scheda.add_child(_carta_americana(a))
+	chi_us_gruppo.text = "" if nomi.size() <= 1 else "Si muove con %s." % ", ".join(nomi.slice(1))
+	chi_us_gruppo.visible = chi_us_gruppo.text != ""
 
 var _gruppo_box: HBoxContainer
 var bottone_vista: Button
@@ -1971,7 +2131,13 @@ func _prepara_scheda(ps: Dictionary) -> void:
 	_tipo_passo = str(ps.tipo)
 	sch_esito.scroll_following = not (_tipo_passo in ["consapevolezza", "iniziativa"])
 	sch_tabella.visible = false
+	sch_par_box.visible = false
 	sch_pedina.visible = false
+	sch_testa.visible = true
+	sch_faccia.visible = false
+	sch_us.visible = false
+	for c in sch_us.get_children():
+		c.queue_free()
 	sch_perche_titolo.text = "PERCHÉ"
 	mappa.linee = []
 	var d: Dictionary = ps.dati
@@ -1980,15 +2146,21 @@ func _prepara_scheda(ps: Dictionary) -> void:
 	match str(ps.tipo):
 		"tedesco":
 			var g: Dictionary = st.unita.get(str(d.id), {})
-			_pedina_scheda(g)
 			_titolo_lotto = "TURNO DEL TEDESCO %s" % g.get("lettera", "")
 			sch_titolo.text = "TEDESCO %d (%s)" % [int(g.get("num", 0)), g.get("lettera", "")]
 			var turni := int(g.get("turni", 1))
-			sch_sotto.text = "%s in %s, %s%s\nTurno %s di questo Round" % [g.get("nome", ""), g.get("hex", ""), T.NOMI_POSTURA.get(g.get("postura", ""), ""),
-				", ferito" if g.get("ferito", false) else "", "1 di 2" if turni == 2 else "unico o ultimo"]
-			sch_perche_titolo.text = "PERCHÉ · LA SUA CARTA DICE: PARAGRAFO %d" % int(d.paragrafo)
+			var dove_g := "%s in %s, %s%s · %s" % [g.get("nome", ""), g.get("hex", ""), T.NOMI_POSTURA.get(g.get("postura", ""), ""),
+				", ferito" if g.get("ferito", false) else "", "turno 1 di 2" if turni == 2 else "turno unico o ultimo"]
+			sch_par.text = "PARAGRAFO %d" % int(d.paragrafo)
+			sch_par_box.visible = true
+			var faccia := _faccia_carta(_percorso_carta(g))
+			sch_faccia.texture = faccia
+			sch_faccia.custom_minimum_size = Vector2(CARTA_W, CARTA_W * faccia.get_height() / maxf(1.0, faccia.get_width()))
+			sch_faccia.visible = true
+			sch_testa.visible = false
 			sch_tabella.mostra(p.missione.tedeschi[str(int(g.get("num", 0)))], str(d.colonna), int(d.numero))
 			sch_tabella.visible = true
+			_perche_righe.append(_col(dove_g[0].to_upper() + dove_g.substr(1) + ".", C_TENUE))
 			var motivo := "Colonna C %s: la Condizione in corso." % d.colonna
 			if d.motivo == "autoconservazione":
 				motivo = "Colonna S, autoconservazione: ha un americano nello stesso esagono o adiacente."
@@ -2114,10 +2286,14 @@ func _prepara_scheda(ps: Dictionary) -> void:
 			else:
 				var a: Dictionary = st.unita[attori[0]]
 				_pedina_scheda(a)
+				if not a.get("carro_us", false) and not a.get("artiglieria", false):
+					sch_us.add_child(_carta_americana(a))
+					sch_us.visible = true
+					sch_testa.visible = false
 				sch_titolo.text = ("%s %s" % [a.lettera, str(a.nome).to_upper()]) if attori.size() == 1 else "GRUPPO " + ", ".join(attori)
 				sch_sotto.text = "Turno americano" if st.get("fase", "") == "round" else "Operazioni: la squadra avanza"
-			sch_perche_titolo.text = "PERCHÉ · COSA DICE LA CARTA DELLA CONDIZIONE"
-	sch_titolo.add_theme_font_size_override("font_size", 20 if sch_titolo.text.length() <= 11 else 15)
+			sch_perche_titolo.text = "PERCHÉ · LA CARTA DELLA CONDIZIONE"
+	sch_titolo.add_theme_font_size_override("font_size", 18 if sch_titolo.text.length() <= 11 else 15)
 	_render_scheda()
 
 func _render_scheda() -> void:
@@ -2133,6 +2309,8 @@ func _scheda_riga(v: Dictionary) -> void:
 	if _tipo_passo in ["consapevolezza", "iniziativa"] and str(v.t) in ["dado", "info"]:
 		return  # già riassunto, soldato per soldato, nella scheda
 	var x: String = str(v.x).replace("[", "[lb]")
+	if _tipo_passo == "tedesco" and x.begins_with("Numero d’azione tedesco"):
+		return  # già nel box PERCHÉ
 	match str(v.t):
 		"par":
 			var pid: String = v.get("id", "")
@@ -2358,6 +2536,35 @@ func _mostra_regole() -> void:
 
 ## Immagine della carta: per i tedeschi la carta della missione (ridisegnata con la foto, oppure l’originale stampata
 ## per Move Out!, Purple Heart e Silver Star); per gli americani la carta base.
+var _facce: Dictionary = {}
+
+## Parte alta della carta tedesca (titolo, immagine, caratteristiche): taglia dove comincia la tabella nera.
+func _faccia_carta(percorso: String) -> Texture2D:
+	if _facce.has(percorso):
+		return _facce[percorso]
+	var tex: Texture2D = load(percorso)
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var taglio := int(h * 0.40) if w > h else int(h * 0.69)
+	if h > w:
+		for y in range(int(h * 0.5), h):
+			var somma := 0.0
+			var n := 0
+			for x in range(int(w * 0.1), int(w * 0.9), 4):
+				somma += img.get_pixel(x, y).get_luminance()
+				n += 1
+			if n > 0 and somma / n < 0.18:
+				taglio = y
+				break
+	var at := AtlasTexture.new()
+	at.atlas = tex
+	at.region = Rect2(0, 0, w, taglio)
+	_facce[percorso] = at
+	return at
+
 func _percorso_carta(x: Dictionary) -> String:
 	if x.lato == "us":
 		return "res://assets/carte/us05.jpg"
