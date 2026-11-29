@@ -298,4 +298,110 @@ func _prove_nuove(ed) -> void:
 	ed.imposta_strato("mappa", 1.0)
 	ed.imposta_strato("dati", 1.0)
 	await process_frame
+	_prove_filtri(ed)
+	await process_frame
 	_passi_nuovi = ed._annulla.size() - passi0
+
+## Un esagono della mappa con quel tipo di terreno e quella quota.
+func _trova(ed, tipo: String, escludi := "") -> String:
+	for h in E.tutti():
+		if h != escludi and str(ed.ter.esagoni.get(h, {}).get("t", "clear")) == tipo:
+			return h
+	return ""
+
+func _prove_filtri(ed) -> void:
+	ed.imposta_famiglie(true)
+	ed.imposta_strati(true)
+	ed.segui_modo = true
+	ed.strumento = "seleziona"
+	ed.seleziona_esagoni([], "nuova")
+	var edif := _trova(ed, "stone_building")
+	var bosco := _trova(ed, "woods")
+	var libero := _trova(ed, "clear")
+	verifica(edif != "" and bosco != "" and libero != "", "la mappa A non ha edificio, bosco e terreno libero")
+	# gli strati seguono il modo
+	ed._imposta_modo("quota")
+	verifica(ed.strato_acceso("quote") and not ed.strato_acceso("terreno") and not ed.strato_acceso("lati"), "il modo Quote non mostra solo le quote")
+	ed._imposta_modo("lati")
+	verifica(ed.strato_acceso("lati") and ed.strato_acceso("curve") and not ed.strato_acceso("quote"), "il modo Lati non mostra solo i lati")
+	ed.modo = "piani"
+	verifica(ed.strato_acceso("piani") and ed.strato_acceso("gallerie") and ed.strato_acceso("terreno"), "il modo Piani non mostra piani e gallerie")
+	# con «Segui la modalità» spento gli strati restano, ma quello del modo si accende
+	ed.segui_modo = false
+	ed.attiva_strato("quote", true)
+	ed._imposta_modo("ponti")
+	verifica(ed.strato_acceso("quote") and ed.strato_acceso("ponti"), "senza «segui» gli strati non devono cambiare")
+	ed.segui_modo = true
+	ed._imposta_modo("terreno")
+	# famiglie: una spenta toglie gli esagoni dalla selezione e li blocca
+	ed.seleziona_esagoni([edif, bosco, libero], "nuova")
+	verifica(ed.selezione.size() == 3, "la selezione di tre esagoni non è riuscita")
+	ed.attiva_famiglia("edifici", false)
+	verifica(not ed.esagono_attivo(edif) and ed.esagono_attivo(bosco), "la famiglia Edifici spenta non vale solo per gli edifici")
+	verifica(not ed.selezione.has(edif) and ed.selezione.has(bosco), "l'edificio spento è rimasto nella selezione")
+	ed.seleziona_esagoni(E.tutti(), "nuova")
+	var spenti := 0
+	for h in ed.selezione:
+		if not ed.esagono_attivo(str(h)):
+			spenti += 1
+	verifica(spenti == 0 and ed.selezione.size() > 100, "«Tutti» ha scelto anche esagoni spenti (%d)" % spenti)
+	ed.seleziona_esagoni([], "nuova")
+	# toccare un esagono spento non fa nulla, né col pennello né con la quota
+	ed.strumento = "pennello"
+	ed.tipo_terreno = "clear"
+	var t0 := str(ed.ter.esagoni[edif].t)
+	_tocca(ed, [_c(edif)])
+	verifica(str(ed.ter.esagoni[edif].t) == t0, "il pennello ha cambiato un esagono spento")
+	ed.strumento = "seleziona"
+	_tocca(ed, [_c(edif)])
+	verifica(ed.selezione.is_empty(), "un tocco ha scelto un esagono spento")
+	ed.modo = "quota"
+	ed.strumento = "pennello"
+	var q0 := int(ed.ter.esagoni[edif].get("q", 1))
+	ed.quota_scelta = 4 if q0 != 4 else 3
+	_tocca(ed, [_c(edif)])
+	verifica(int(ed.ter.esagoni[edif].get("q", 1)) == q0, "la quota di un esagono spento è cambiata")
+	# lo stesso tocco su un esagono acceso funziona
+	var qb := int(ed.ter.esagoni[bosco].get("q", 1))
+	ed.quota_scelta = 4 if qb != 4 else 3
+	_tocca(ed, [_c(bosco)])
+	verifica(int(ed.ter.esagoni[bosco].q) == ed.quota_scelta, "la quota di un esagono acceso non cambia")
+	# lati: servono almeno un esagono acceso
+	var vic: Array = E.vicini(edif)
+	var solo_spenti := true
+	for v in vic:
+		if ed.esagono_attivo(str(v)):
+			solo_spenti = false
+	if solo_spenti:
+		ed.modo = "lati"
+		var n0: int = ed.ter.lati.size()
+		ed.tipo_lato = "crest"
+		_tocca(ed, [(_c(edif) + _c(str(vic[0]))) / 2.0])
+		verifica(ed.ter.lati.size() == n0, "un lato tra esagoni spenti è stato dipinto")
+	# lo strato del modo spento blocca le modifiche
+	ed.modo = "quota"
+	ed.attiva_strato("quote", false)
+	var qs := int(ed.ter.esagoni[bosco].q)
+	ed.quota_scelta = 5 if qs != 5 else 2
+	_tocca(ed, [_c(bosco)])
+	verifica(int(ed.ter.esagoni[bosco].q) == qs, "con lo strato spento la quota è cambiata")
+	ed.attiva_strato("quote", true)
+	# dipingere un tipo di una famiglia spenta la riaccende
+	ed.modo = "terreno"
+	ed.scegli_tipo("wood_building")
+	verifica(ed.famiglie_attive["edifici"], "scegliere un edificio non ha riacceso la famiglia")
+	verifica(ed.esagono_attivo(edif), "l'edificio non è tornato attivo")
+	# una famiglia diversa in selezione: la spengo e la selezione si svuota di quelli
+	ed.seleziona_esagoni([bosco, libero], "nuova")
+	ed.attiva_famiglia("vegetazione", false)
+	verifica(not ed.selezione.has(bosco) and ed.selezione.has(libero), "il bosco spento è rimasto selezionato")
+	# disegno senza errori con i filtri accesi e spenti
+	ed.imposta_strati(true)
+	ed.strato_dati.queue_redraw()
+	# «Tutti»
+	ed.imposta_famiglie(true)
+	ed.imposta_strati(true)
+	verifica(ed._famiglie_spente == 0 and ed.esagono_attivo(edif) and ed.esagono_attivo(bosco), "«Tutti» non riaccende le famiglie")
+	ed.modo = "terreno"
+	ed.strumento = "seleziona"
+	ed.seleziona_esagoni([], "nuova")

@@ -35,6 +35,23 @@ const TIPI_CURVA := [["wall", "Muro"], ["stonewall", "Muretto di pietra"], ["cre
 const MODI := [["terreno", "Terreno"], ["quota", "Quote"], ["lati", "Lati"], ["curve", "Muri curvi"], ["ponti", "Ponti"],
 	["vegetazione", "Alberi"], ["edifici", "Edifici"], ["piani", "Piani e gallerie"]]
 const EDIF := ["stone_building", "wood_building"]
+## Famiglie di terreno: spegnendone una i suoi esagoni spariscono e non si possono più toccare.
+const FAMIGLIE := [
+	["aperto", "Aperto", ["clear", "cover", "rough"], Color(0.95, 0.93, 0.8)],
+	["strade", "Strade", ["road"], Color(0.55, 0.5, 0.42)],
+	["vegetazione", "Vegetazione", ["brush", "woods", "vineyard"], Color(0.1, 0.45, 0.12)],
+	["acqua", "Acqua", ["stream", "water", "beach", "wharf", "subpen"], Color(0.2, 0.55, 0.9)],
+	["edifici", "Edifici", ["stone_building", "wood_building", "bunker"], Color(0.45, 0.6, 0.75)],
+	["altro", "Altro", ["rubble", "crater", "fuel_tank", "monument", "cliff", "boulder"], Color(0.6, 0.4, 0.25)],
+]
+## Strati da guardare: ognuno si accende e si spegne da solo.
+const STRATI := [["terreno", "Colori"], ["quote", "Quote"], ["lati", "Lati"], ["curve", "Muri curvi"], ["ponti", "Ponti"],
+	["alberi", "Alberi"], ["stanze", "Stanze 3D"], ["piani", "Piani"], ["gallerie", "Gallerie"]]
+## Strato che serve a ogni modo (acceso d'ufficio) e strati mostrati con il modo se «Segui la modalità» è acceso.
+const STRATO_DEL_MODO := {"terreno": "terreno", "quota": "quote", "lati": "lati", "curve": "curve", "ponti": "ponti",
+	"vegetazione": "alberi", "edifici": "stanze", "piani": "piani"}
+const STRATI_DEL_MODO := {"terreno": ["terreno"], "quota": ["quote"], "lati": ["lati", "curve"], "curve": ["lati", "curve"],
+	"ponti": ["ponti"], "vegetazione": ["alberi"], "edifici": ["terreno", "stanze"], "piani": ["terreno", "piani", "gallerie"]}
 const COLORI_PARETE := {"muro": Color(0.6, 0.08, 0.08), "finestra": Color(0.1, 0.85, 0.95), "porta": Color(0.2, 0.9, 0.25), "varco": Color(1, 1, 1, 0.8)}
 const COLORE_SEL := Color(0.25, 0.85, 1.0)
 
@@ -42,7 +59,11 @@ var lettera := "a"
 var ter: Dictionary = {}
 var d3: Dictionary = {}
 var ter_orig: Dictionary = {}
-var modo := "terreno"
+var modo := "terreno":
+	set(v):
+		modo = v
+		if not strati_attivi.is_empty():
+			_strati_del_modo()
 var tipo_terreno := "woods"
 var quota_scelta := 2
 var tipo_lato := "crest"
@@ -86,6 +107,16 @@ var galleria_sel := -1
 # strati
 var alfa_mappa := 1.0
 var alfa_dati := 1.0
+## Filtri: famiglie di terreno attive, strati visibili, e se il modo sceglie da solo gli strati.
+var famiglie_attive := {}
+var strati_attivi := {}
+var segui_modo := true
+var _famiglia_di := {}
+var _famiglie_spente := 0
+var _bottoni_famiglia := {}
+var _bottoni_strato := {}
+var _spunta_segui: CheckBox
+var _barra_filtri: Control
 
 var _annulla: Array = []
 var _istantanea = null
@@ -94,6 +125,7 @@ var _trascina_angolo := -1
 var _trascina_stanza := false
 var _ultimo_px := Vector2.ZERO
 var _toccato := {}
+var _tratto_bloccato := false
 
 var tela: Control
 var strato_dati: Control
@@ -182,6 +214,15 @@ func _ready() -> void:
 	_messaggio.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_messaggio.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r2.add_child(_messaggio)
+	for f in FAMIGLIE:
+		famiglie_attive[f[0]] = true
+		for t in f[2]:
+			_famiglia_di[t] = f[0]
+	for x in STRATI:
+		strati_attivi[x[0]] = false
+	strati_attivi["terreno"] = true
+	_barra_filtri = _crea_barra_filtri()
+	vb.add_child(_barra_filtri)
 	# Corpo: tavolozza a sinistra, mappa a destra
 	var corpo := HBoxContainer.new()
 	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -291,6 +332,143 @@ func _rid() -> void:
 		return
 	strato_dati.queue_redraw()
 	strato_attrezzi.queue_redraw()
+
+# ------------------------------------------------------------------ filtri per classe
+func _crea_barra_filtri() -> Control:
+	var riga := HFlowContainer.new()
+	riga.add_theme_constant_override("h_separation", 4)
+	riga.add_theme_constant_override("v_separation", 4)
+	riga.add_child(_etichetta_filtro("TERRENO"))
+	for f in FAMIGLIE:
+		var id: String = f[0]
+		var b := _interruttore(str(f[1]), "Mostra e modifica gli esagoni di questa famiglia di terreno", f[3])
+		b.button_pressed = true
+		b.toggled.connect(func(on): attiva_famiglia(id, on))
+		riga.add_child(b)
+		_bottoni_famiglia[id] = b
+	riga.add_child(_azione_filtro("Tutti", func(): imposta_famiglie(true), "Accende tutte le famiglie di terreno"))
+	riga.add_child(_azione_filtro("Nessuno", func(): imposta_famiglie(false), "Spegne tutte le famiglie: poi accendi solo quelle che ti servono"))
+	riga.add_child(_etichetta_filtro("STRATI"))
+	for x in STRATI:
+		var id: String = x[0]
+		var b := _interruttore(str(x[1]), "Mostra o nascondi questo strato", Tema.OTTONE)
+		b.button_pressed = bool(strati_attivi[id])
+		b.toggled.connect(func(on): attiva_strato(id, on))
+		riga.add_child(b)
+		_bottoni_strato[id] = b
+	riga.add_child(_azione_filtro("Tutti", func(): imposta_strati(true), "Mostra tutti gli strati"))
+	_spunta_segui = CheckBox.new()
+	_spunta_segui.text = "Segui la modalità"
+	_spunta_segui.tooltip_text = "Cambiando modo si mostrano solo gli strati che servono a quel modo"
+	_spunta_segui.button_pressed = true
+	_spunta_segui.focus_mode = Control.FOCUS_NONE
+	_spunta_segui.add_theme_font_size_override("font_size", 13)
+	_spunta_segui.toggled.connect(func(on): segui_modo = on; if on: _strati_del_modo(); _rid())
+	riga.add_child(_spunta_segui)
+	return riga
+
+func _etichetta_filtro(t: String) -> Label:
+	var l := Tema.etichetta(t, Tema.testo_bold, 13, Tema.OTTONE)
+	l.custom_minimum_size = Vector2(0, 30)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _azione_filtro(t: String, cb: Callable, tip: String) -> Button:
+	var b := Tema.bottone(t, cb, tip)
+	b.custom_minimum_size = Vector2(0, 30)
+	b.add_theme_font_size_override("font_size", 13)
+	return b
+
+## Interruttore: acceso = colore pieno e bordo d'ottone, spento = scuro e spento.
+func _interruttore(t: String, tip: String, colore: Color) -> Button:
+	var b := Tema.bottone(t, Callable(), tip)
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(0, 30)
+	b.add_theme_font_size_override("font_size", 13)
+	var acceso := Tema.scatola(colore.darkened(0.45), Tema.OTTONE, 2, 3, 8)
+	var spento := Tema.scatola(Color("22251a"), colore.lightened(0.1), 1, 3, 8)
+	b.add_theme_stylebox_override("normal", spento)
+	b.add_theme_stylebox_override("hover", spento)
+	b.add_theme_stylebox_override("pressed", acceso)
+	b.add_theme_stylebox_override("hover_pressed", acceso)
+	b.add_theme_color_override("font_color", Color("8d8a72"))
+	b.add_theme_color_override("font_hover_color", Tema.KAKI)
+	b.add_theme_color_override("font_pressed_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+	return b
+
+func famiglia_esagono(h: String) -> String:
+	var t := str(ter.get("esagoni", {}).get(h, {}).get("t", "clear"))
+	return str(_famiglia_di.get(t, "altro"))
+
+## Vero se l'esagono si vede e si può modificare (la sua famiglia di terreno è accesa).
+func esagono_attivo(h: String) -> bool:
+	if _famiglie_spente == 0:
+		return true
+	return bool(famiglie_attive.get(famiglia_esagono(h), true))
+
+func _conta_spente() -> void:
+	_famiglie_spente = 0
+	for k in famiglie_attive:
+		if not bool(famiglie_attive[k]):
+			_famiglie_spente += 1
+
+func _sync_filtri() -> void:
+	for k in _bottoni_famiglia:
+		(_bottoni_famiglia[k] as Button).set_pressed_no_signal(bool(famiglie_attive.get(k, true)))
+	for k in _bottoni_strato:
+		(_bottoni_strato[k] as Button).set_pressed_no_signal(bool(strati_attivi.get(k, true)))
+
+## Accende o spegne una famiglia di terreno; gli esagoni spenti escono dalla selezione.
+func attiva_famiglia(id: String, on: bool) -> void:
+	if not famiglie_attive.has(id):
+		return
+	famiglie_attive[id] = on
+	_dopo_famiglie()
+
+func imposta_famiglie(on: bool) -> void:
+	for k in famiglie_attive:
+		famiglie_attive[k] = on
+	_dopo_famiglie()
+
+func _dopo_famiglie() -> void:
+	_conta_spente()
+	for h in selezione.keys():
+		if not esagono_attivo(str(h)):
+			selezione.erase(h)
+	_sync_filtri()
+	_aggiorna_sel()
+	_rid()
+
+func attiva_strato(id: String, on: bool) -> void:
+	if not strati_attivi.has(id):
+		return
+	strati_attivi[id] = on
+	_sync_filtri()
+	_rid()
+
+func imposta_strati(on: bool) -> void:
+	for k in strati_attivi:
+		strati_attivi[k] = on
+	_sync_filtri()
+	_rid()
+
+func strato_acceso(id: String) -> bool:
+	return bool(strati_attivi.get(id, true))
+
+## Mostra solo gli strati che servono al modo scelto (e sempre quello su cui si lavora).
+func _strati_del_modo() -> void:
+	if segui_modo:
+		for k in strati_attivi:
+			strati_attivi[k] = false
+		for k in STRATI_DEL_MODO.get(modo, []):
+			strati_attivi[k] = true
+	strati_attivi[str(STRATO_DEL_MODO.get(modo, "terreno"))] = true
+	_sync_filtri()
+
+## Si può toccare con il modo attuale? Lo strato del modo deve essere acceso.
+func _strato_modo_acceso() -> bool:
+	return strato_acceso(str(STRATO_DEL_MODO.get(modo, "terreno")))
 
 # ------------------------------------------------------------------ dati
 func carica(l: String) -> void:
@@ -737,44 +915,58 @@ func _disegna_dati() -> void:
 	var ci := strato_dati
 	var dim_testo := int(clampf(RAGGIO * zoom * 0.42, 9.0, 30.0))
 	var esagoni: Dictionary = ter.get("esagoni", {})
+	var colori_acc := strato_acceso("terreno")
+	var quote_acc := strato_acceso("quote")
+	var ponti_acc := strato_acceso("ponti")
+	var piani_acc := strato_acceso("piani")
 	for h in E.tutti():
 		var pol := _poligono_hex(h)
 		if not _visibile(pol):
 			continue
+		if not esagono_attivo(h):
+			# esagono spento: velato, senza dati
+			ci.draw_colored_polygon(pol, Color(0.05, 0.06, 0.04, 0.55))
+			continue
 		var dati: Dictionary = esagoni.get(h, {})
 		var orig: Dictionary = ter_orig.get("esagoni", {}).get(h, {})
 		var t := str(dati.get("t", "clear"))
-		if t != "clear":
+		if colori_acc and t != "clear":
 			var c := _colore_tipo(t)
-			c.a = 0.38 if modo in ["terreno", "edifici", "piani"] else 0.2
+			c.a = 0.38 if modo in ["terreno", "edifici", "piani"] else 0.3
 			ci.draw_colored_polygon(pol, c)
 		var cen := _sc(MappaScript.centro_tex(h))
 		var q := int(dati.get("q", 1))
-		if modo == "quota":
-			_testo_centrato(ci, cen, str(q), dim_testo * 2, Color.WHITE)
-		elif modo in ["terreno", "piani"] and zoom > 0.14:
-			_testo_centrato(ci, cen + Vector2(0, -RAGGIO * zoom * 0.55), str(q), maxi(9, int(dim_testo * 0.8)), Color(1, 1, 1, 0.9))
-		if bool(dati.get("ponte", false)):
+		if quote_acc:
+			if modo == "quota":
+				_testo_centrato(ci, cen, str(q), dim_testo * 2, Color.WHITE)
+			elif zoom > 0.14:
+				_testo_centrato(ci, cen + Vector2(0, -RAGGIO * zoom * 0.55), str(q), maxi(9, int(dim_testo * 0.8)), Color(1, 1, 1, 0.9))
+		if ponti_acc and bool(dati.get("ponte", false)):
 			if modo == "ponti":
 				ci.draw_colored_polygon(pol, Color(0.95, 0.75, 0.1, 0.45))
 				_testo_centrato(ci, cen, "PONTE", dim_testo, Color.BLACK)
 			else:
 				ci.draw_polyline(_chiuso(_poligono_hex(h, 0.55)), Color(0.95, 0.75, 0.1, 0.8), 2.0)
-		var diverso := str(dati.get("t", "")) != str(orig.get("t", "")) or int(dati.get("q", 1)) != int(orig.get("q", 1)) \
-			or bool(dati.get("ponte", false)) != bool(orig.get("ponte", false)) or int(dati.get("piani", 1)) != int(orig.get("piani", 1))
+		# bordo giallo: ciò che è cambiato rispetto all'originale, solo per gli strati accesi
+		var diverso := (colori_acc and str(dati.get("t", "")) != str(orig.get("t", ""))) \
+			or (quote_acc and int(dati.get("q", 1)) != int(orig.get("q", 1))) \
+			or (ponti_acc and bool(dati.get("ponte", false)) != bool(orig.get("ponte", false))) \
+			or (piani_acc and int(dati.get("piani", 1)) != int(orig.get("piani", 1)))
 		if diverso:
 			ci.draw_polyline(_chiuso(pol), Color(1.0, 0.85, 0.1), maxf(2.0, 4.0 * zoom * 3.0))
 		elif zoom > 0.12:
 			ci.draw_polyline(_chiuso(pol), Color(0, 0, 0, 0.25), 1.0)
-	_disegna_piani(ci)
-	_disegna_lati(ci, modo in ["lati", "curve"])
-	_disegna_gallerie(ci, modo == "piani")
-	match modo:
-		"vegetazione":
-			_disegna_vegetazione(ci)
-		"edifici":
-			_disegna_edifici(ci)
-	if modo != "curve":
+	if piani_acc:
+		_disegna_piani(ci)
+	if strato_acceso("lati"):
+		_disegna_lati(ci, modo in ["lati", "curve"])
+	if strato_acceso("gallerie"):
+		_disegna_gallerie(ci, modo == "piani")
+	if strato_acceso("alberi"):
+		_disegna_vegetazione(ci)
+	if strato_acceso("stanze"):
+		_disegna_edifici(ci)
+	if strato_acceso("curve") and modo != "curve":
 		for i in ter.curve.size():
 			_disegna_curva(ci, i, false)
 
@@ -796,6 +988,8 @@ func _disegna_attrezzi() -> void:
 		ci.draw_rect(r, COLORE_SEL, false, 2.0)
 	if mostra_sospetti and modo in ["terreno", "edifici"]:
 		for h in sospetti:
+			if not esagono_attivo(h):
+				continue
 			var c := _sc(MappaScript.centro_tex(h))
 			ci.draw_circle(c, maxf(7.0, RAGGIO * zoom * 0.22), Color(0.95, 0.35, 0.05, 0.85))
 			_testo_centrato(ci, c, "?", int(maxf(12.0, RAGGIO * zoom * 0.3)), Color.WHITE)
@@ -854,7 +1048,7 @@ func _disegna_lati(ci: CanvasItem, pieni: bool) -> void:
 	var largo := 1.0 if pieni else 0.6
 	# muri automatici: tra un edificio e ciò che non lo è
 	for h in E.tutti():
-		if not str(esagoni.get(h, {}).get("t", "")) in edif:
+		if not str(esagoni.get(h, {}).get("t", "")) in edif or not esagono_attivo(h):
 			continue
 		for v in E.vicini(h):
 			if str(esagoni.get(v, {}).get("t", "")) in edif or lati.has(E.lato(h, v)):
@@ -864,7 +1058,7 @@ func _disegna_lati(ci: CanvasItem, pieni: bool) -> void:
 	var da_curve := _lati_delle_curve()
 	for k in lati:
 		var parti := str(k).split("|")
-		if parti.size() != 2:
+		if parti.size() != 2 or not (esagono_attivo(parti[0]) or esagono_attivo(parti[1])):
 			continue
 		var es := _estremi_lato(parti[0], parti[1])
 		ci.draw_line(_sc(es[0]), _sc(es[1]), Color(0, 0, 0, 0.6), maxf(4.0, 22.0 * zoom * largo))
@@ -878,7 +1072,7 @@ func _disegna_piani(ci: CanvasItem) -> void:
 	for h0 in ter.esagoni:
 		var h := str(h0)
 		var np := int(ter.esagoni[h].get("piani", 1))
-		if visti.has(h) or np <= 1:
+		if visti.has(h) or np <= 1 or not esagono_attivo(h):
 			continue
 		# esagoni vicini con lo stesso numero di piani
 		var gruppo: Array = [h]
@@ -961,18 +1155,32 @@ func _cartellino(ci: CanvasItem, c: Vector2, t: String, dim: int, col: Color) ->
 	ci.draw_rect(Rect2(c - Vector2(w / 2.0 + 6, dim * 0.75), Vector2(w + 12, dim * 1.45)), Color(0.08, 0.07, 0.05, 0.85))
 	_testo_centrato(ci, c, t, dim, col)
 
+func _punto_attivo(a: Array) -> bool:
+	return _famiglie_spente == 0 or esagono_attivo(esagono_px(Vector2(a[0], a[1])))
+
 func _disegna_vegetazione(ci: CanvasItem) -> void:
 	for a in d3.alberi:
-		ci.draw_circle(_sc(Vector2(a[0], a[1])), maxf(2.0, float(a[2]) * zoom), Color(0.05, 0.4, 0.05, 0.55))
+		if _punto_attivo(a):
+			ci.draw_circle(_sc(Vector2(a[0], a[1])), maxf(2.0, float(a[2]) * zoom), Color(0.05, 0.4, 0.05, 0.55))
 	for c in d3.cespugli:
-		ci.draw_circle(_sc(Vector2(c[0], c[1])), maxf(1.5, float(c[2]) * zoom), Color(0.6, 0.7, 0.1, 0.6))
+		if _punto_attivo(c):
+			ci.draw_circle(_sc(Vector2(c[0], c[1])), maxf(1.5, float(c[2]) * zoom), Color(0.6, 0.7, 0.1, 0.6))
 	for c in d3.ciuffi:
-		ci.draw_circle(_sc(Vector2(c[0], c[1])), maxf(1.0, 6.0 * zoom), Color(0.9, 0.85, 0.3, 0.7))
+		if _punto_attivo(c):
+			ci.draw_circle(_sc(Vector2(c[0], c[1])), maxf(1.0, 6.0 * zoom), Color(0.9, 0.85, 0.3, 0.7))
+
+func _centro_punti(an: Array) -> Vector2:
+	var c := Vector2.ZERO
+	for p in an:
+		c += p
+	return c / float(maxi(1, an.size()))
 
 func _disegna_edifici(ci: CanvasItem) -> void:
 	for i in d3.case.size():
 		var st: Dictionary = d3.case[i]
 		var an := _angoli(st)
+		if _famiglie_spente > 0 and not an.is_empty() and not esagono_attivo(esagono_px(_centro_punti(an))):
+			continue
 		var pol := PackedVector2Array()
 		for p in an:
 			pol.append(_sc(p))
@@ -1137,6 +1345,21 @@ func _input_tela(ev: InputEvent) -> void:
 ## Applica l'attrezzo nel punto p (pixel della mappa); «inizio» alla pressione, poi ad ogni movimento.
 func _applica(p: Vector2, inizio: bool) -> void:
 	var h := esagono_px(p)
+	if not _strato_modo_acceso():
+		if inizio:
+			_dici("Lo strato di questo modo è spento: accendilo per modificare.")
+		return
+	# esagoni di una famiglia spenta: non si toccano (il riquadro è libero, poi seleziona solo gli accesi)
+	if h != "" and not esagono_attivo(h) and modo in ["terreno", "quota", "ponti", "vegetazione", "piani", "edifici"] \
+			and not (modo in ["terreno", "quota"] and strumento == "riquadro") and (modo != "edifici" or inizio):
+		if inizio:
+			_dici("Questo esagono è spento: accendi la sua famiglia di terreno per modificarlo.")
+		_tratto_bloccato = modo == "edifici"
+		return
+	if modo == "edifici" and inizio:
+		_tratto_bloccato = false
+	if modo == "edifici" and _tratto_bloccato:
+		return
 	match modo:
 		"terreno", "quota":
 			if strumento == "pennello":
@@ -1203,6 +1426,8 @@ func _dipingi_lato(p: Vector2) -> void:
 			migliore = v
 	if migliore == "" or dmin > RAGGIO * 0.5:
 		return
+	if not (esagono_attivo(h) or esagono_attivo(migliore)):
+		return
 	var k := E.lato(h, migliore)
 	if _toccato.has(k):
 		return
@@ -1267,7 +1492,7 @@ func seleziona_esagoni(lista: Array, op := "nuova") -> void:
 	for h in lista:
 		if op == "togli":
 			selezione.erase(str(h))
-		else:
+		elif esagono_attivo(str(h)):
 			selezione[str(h)] = true
 	_aggiorna_sel()
 	_rid()
@@ -1306,6 +1531,15 @@ func _valore_uguale(h: String) -> String:
 ## Sceglie il tipo di terreno; se ci sono esagoni selezionati lo dà a tutti (un solo passo di «Annulla»).
 func scegli_tipo(t: String) -> void:
 	tipo_terreno = t
+	# dipingere un tipo di una famiglia spenta la riaccende, altrimenti l'esagono sparirebbe
+	var fam := str(_famiglia_di.get(t, "altro"))
+	if not bool(famiglie_attive.get(fam, true)):
+		attiva_famiglia(fam, true)
+		var nome := fam
+		for f in FAMIGLIE:
+			if f[0] == fam:
+				nome = str(f[1])
+		_dici("Ho riacceso «%s» per poter dipingere." % nome)
 	if selezione.is_empty():
 		return
 	_inizia_tratto()

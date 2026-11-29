@@ -466,4 +466,12 @@ Ordine scelto: M11, M10, M12, M9.
   `Terreno.torri` lo legge). Gallerie nei dati della mappa (`gallerie`: nome, esagoni in ordine, ingressi, missioni):
   mappa A (Missione 12, G13–R7) e mappe F/FG (W7–W9, Missioni 20, 22, 23). `missioni_mo.esagoni_galleria` e
   `missione20_ss.galleria` leggono i dati e ripiegano sui valori di prima se mancano.
-- Test: `tests/editor_mappe.gd`; scatti `tests/visivi/editor_mappe.gd`.
+- Filtri per classe (29/11): due file di interruttori sotto i modi. **Terreno**: sei famiglie (`FAMIGLIE`: aperto, strade,
+  vegetazione, acqua, edifici, altro) con «Tutti»/«Nessuno»; una famiglia spenta vela i suoi esagoni, li toglie dalla
+  selezione e li rende intoccabili (pennello, quota, ponti, lati, edifici, piani, «Tutti», «Uguali»); `esagono_attivo(h)`.
+  **Strati** (`STRATI`: colori, quote, lati, muri curvi, ponti, alberi, stanze 3D, piani, gallerie): ognuno si accende da
+  solo. Con «Segui la modalità» (acceso) cambiando modo si mostrano solo gli strati di quel modo (`STRATI_DEL_MODO`); lo
+  strato del modo è sempre acceso e, se lo si spegne, il modo non modifica nulla. Dipingere un tipo di una famiglia spenta
+  la riaccende (`scegli_tipo`). Il bordo giallo «cambiato» vale solo per gli strati accesi.
+- Test: `tests/editor_mappe.gd` (`_prove_filtri`); scatti `tests/visivi/editor_mappe.gd` (11–14: solo edifici, edifici con
+  quote, senza verde, solo lati).

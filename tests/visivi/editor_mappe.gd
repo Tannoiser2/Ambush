@@ -3,6 +3,7 @@ extends SceneTree
 ## Nulla viene salvato: le prove usano le funzioni dell'editor senza chiudere un tratto.
 const MappaScript = preload("res://scripts/ui/mappa.gd")
 const DM = preload("res://scripts/motore/dati_mappe.gd")
+const E = preload("res://scripts/motore/esagoni.gd")
 var ui
 
 func _init() -> void:
@@ -74,6 +75,29 @@ func _scatti(dir: String, tag: String) -> void:
 	(ed._barra_strati.find_child("strato_dati", true, false) as HSlider).value = 30
 	await scatto(dir, tag + "_6strati_dati")
 	(ed._barra_strati.find_child("strato_dati", true, false) as HSlider).value = 100
+	# 11-13. filtri: solo gli esagoni di edificio, poi solo le quote, poi solo i lati
+	ed.carica("a")
+	await aspetta(3)
+	var eh := ""
+	for hh in E.tutti():
+		if str(ed.ter.esagoni.get(hh, {}).get("t", "")) == "stone_building":
+			eh = hh
+			break
+	ed._imposta_modo("terreno")
+	ed.imposta_famiglie(false)
+	ed.attiva_famiglia("edifici", true)
+	_inquadra(ed, _c(eh), 0.3)
+	await scatto(dir, tag + "_11solo_edifici")
+	ed._imposta_modo("quota")
+	await scatto(dir, tag + "_12edifici_quote")
+	ed.imposta_famiglie(true)
+	ed.attiva_famiglia("vegetazione", false)
+	ed.attiva_famiglia("aperto", false)
+	await scatto(dir, tag + "_13senza_verde")
+	ed._imposta_modo("lati")
+	ed.imposta_famiglie(true)
+	await scatto(dir, tag + "_14solo_lati")
+	ed._imposta_modo("terreno")
 	# 7. edifici: stanza scelta con le maniglie e l'edificio del motore
 	ed.carica("be")
 	await aspetta(3)
