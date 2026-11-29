@@ -200,6 +200,9 @@ func zoom_a(fattore: float, punto: Vector2) -> void:
 	_limita()
 	queue_redraw()
 
+## Altezza coperta dal pannello dei box in basso: la mappa si centra nella parte che resta visibile.
+var margine_basso := 0.0
+
 func centra_su(h: String) -> void:
 	if h == "":
 		return
@@ -207,7 +210,7 @@ func centra_su(h: String) -> void:
 		vista3d.centra_su(h)
 		return
 	var p := centro_tex(h)
-	spostamento = size / 2.0 - p * zoom
+	spostamento = Vector2(size.x, size.y - margine_basso) / 2.0 - p * zoom
 	_limita()
 	queue_redraw()
 
@@ -836,7 +839,7 @@ func assicura_visibili(esagoni: Array) -> void:
 			punti.append(centro_tex(str(h)))
 	if punti.is_empty():
 		return
-	var margine := Rect2(Vector2(70, 70), size - Vector2(140, 170))
+	var margine := Rect2(Vector2(70, 70), size - Vector2(140, 170 + margine_basso))
 	var tutti_dentro := true
 	for pt in punti:
 		if not margine.has_point(a_schermo(pt)):

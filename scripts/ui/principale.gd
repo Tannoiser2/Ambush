@@ -282,9 +282,13 @@ func _colonna_centrale() -> Control:
 	vb.add_child(cornice)
 	# Pannello basso: comandi del soldato oppure scheda dell’azione in corso
 	var barra := PanelContainer.new()
-	barra.add_theme_stylebox_override("panel", Tema.pannello_oliva(10))
+	barra_azioni = barra
+	barra.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	# i box stanno sopra la mappa, ancorati in basso: negli spazi tra un box e l’altro la mappa si vede e si può toccare
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	barra.custom_minimum_size = Vector2(0, 0)
 	box_comandi = HBoxContainer.new()
+	box_comandi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box_comandi.add_theme_constant_override("separation", 8)
 	barra.add_child(box_comandi)
 	# CHI AGISCE: la scheda del soldato, come nella colonna di sinistra
@@ -299,8 +303,9 @@ func _colonna_centrale() -> Control:
 	chi_box.custom_minimum_size = Vector2(CARTA_W + 4, 0)
 	var chi_wrap := HBoxContainer.new()
 	chi_wrap.add_theme_constant_override("separation", 8)
+	chi_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chi_wrap.add_child(chi_box)
-	chi_wrap.add_child(_divisore())
+	chi_wrap.size_flags_vertical = Control.SIZE_SHRINK_END
 	box_chi_us = chi_wrap
 	box_comandi.add_child(chi_wrap)
 	# AZIONI: titolo, aiuto e comandi a gruppi
@@ -319,13 +324,22 @@ func _colonna_centrale() -> Control:
 	flusso_azioni.add_theme_constant_override("h_separation", 6)
 	flusso_azioni.add_theme_constant_override("v_separation", 5)
 	az.add_child(flusso_azioni)
-	var az_box := _box_titolato("AZIONI", COL_AZIONI, false, az, titolo_azioni, true)
+	var az_box := _box_titolato("AZIONI", COL_AZIONI, false, az, titolo_azioni)
 	az_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box_comandi.add_child(az_box)
 	box_scheda = _costruisci_scheda()
 	box_scheda.visible = false
+	box_scheda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	barra.add_child(box_scheda)
-	vb.add_child(barra)
+	barra.anchor_left = 0.0
+	barra.anchor_right = 1.0
+	barra.anchor_top = 1.0
+	barra.anchor_bottom = 1.0
+	barra.offset_left = 8
+	barra.offset_right = -8
+	barra.offset_bottom = -8
+	barra.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	sovra.add_child(barra)
 	return vb
 
 func _costruisci_scheda() -> HBoxContainer:
@@ -375,7 +389,6 @@ func _costruisci_scheda() -> HBoxContainer:
 	var chi_box := _box_titolato("CHI AGISCE", COL_CHI, true, chi, sch_par_box, true)
 	chi_box.custom_minimum_size = Vector2(CARTA_W + 4, 0)
 	hb.add_child(chi_box)
-	hb.add_child(_divisore())
 	# PERCHÉ: stretto; numero d’azione, motivo e paragrafi letti
 	sch_perche = _testo_ricco(12)
 	var perche := _box_titolato("PERCHÉ", COL_PERCHE, false, sch_perche)
@@ -384,7 +397,6 @@ func _costruisci_scheda() -> HBoxContainer:
 	perche.size_flags_stretch_ratio = 1.0
 	perche.custom_minimum_size = Vector2(170, 0)
 	hb.add_child(perche)
-	hb.add_child(_divisore())
 	# COSA SUCCEDE: largo
 	sch_esito = _testo_ricco(13)
 	sch_esito.scroll_following = true
@@ -393,7 +405,6 @@ func _costruisci_scheda() -> HBoxContainer:
 	esito.size_flags_stretch_ratio = 1.6
 	esito.custom_minimum_size = Vector2(250, 0)
 	hb.add_child(esito)
-	hb.add_child(_divisore())
 	# comandi della riproduzione
 	var bt := VBoxContainer.new()
 	bt.custom_minimum_size = Vector2(128, 0)
@@ -408,23 +419,33 @@ func _costruisci_scheda() -> HBoxContainer:
 	bt.add_child(sch_velocita)
 	sch_salta = Tema.bottone("Salta tutto", func(): _salta_tutto = true; _avanti = true, "Mostra subito il risultato finale (Esc)")
 	bt.add_child(sch_salta)
-	hb.add_child(bt)
+	var bt_box := PanelContainer.new()
+	bt_box.add_theme_stylebox_override("panel", Tema.pannello_oliva(6))
+	bt_box.size_flags_vertical = Control.SIZE_SHRINK_END
+	bt_box.add_child(bt)
+	hb.add_child(bt_box)
 	_aggiorna_bottoni_scheda()
 	return hb
 
 # ------------------------------------------------------------------ box con barra colorata e altezza adattiva
+## Altezza fissa del contenuto di CHI AGISCE: la carta, tedesca o americana, è sempre alta uguale.
+const CHI_ALT := 290.0
 const COL_CHI := Color("c9a227")
 const COL_PERCHE := Color("4f7186")
 const COL_ESITO := Color("9a4b3a")
 const COL_AZIONI := Color("5c7a3a")
+var barra_azioni: Control
 var _adattivi: Array = []       # {ctrl, rtl} dei contenuti che scorrono
 var _adatta_pendente := false
-var _alt_passo := 0.0           # altezza raggiunta nel passo in corso: durante la riproduzione non si restringe
 
 ## Un box: barra colorata col titolo in cima e sotto il contenuto, che scorre se supera l’altezza massima.
 ## Un RichTextLabel scorre da sé; qualsiasi altro contenuto viene messo in uno ScrollContainer.
-func _box_titolato(titolo: String, colore: Color, scuro: bool, contenuto: Control, extra: Control = null, fisso_largo := false) -> VBoxContainer:
+func _box_titolato(titolo: String, colore: Color, scuro: bool, contenuto: Control, extra: Control = null, fisso := false) -> PanelContainer:
+	var pan := PanelContainer.new()
+	pan.add_theme_stylebox_override("panel", Tema.pannello_oliva(6))
+	pan.size_flags_vertical = Control.SIZE_SHRINK_END
 	var vb := VBoxContainer.new()
+	pan.add_child(vb)
 	vb.add_theme_constant_override("separation", 3)
 	var barra_t := PanelContainer.new()
 	barra_t.add_theme_stylebox_override("panel", Tema.scatola(colore, colore.lightened(0.3), 1, 3, 5))
@@ -439,7 +460,7 @@ func _box_titolato(titolo: String, colore: Color, scuro: bool, contenuto: Contro
 		riga.add_child(extra)
 	barra_t.add_child(riga)
 	vb.add_child(barra_t)
-	vb.set_meta("titolo", l)
+	pan.set_meta("titolo", l)
 	if contenuto is RichTextLabel:
 		contenuto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_child(contenuto)
@@ -451,8 +472,11 @@ func _box_titolato(titolo: String, colore: Color, scuro: bool, contenuto: Contro
 		contenuto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sc.add_child(contenuto)
 		vb.add_child(sc)
-		_adattivi.append({"ctrl": sc, "contenuto": contenuto, "rtl": false})
-	return vb
+		if fisso:
+			sc.custom_minimum_size.y = CHI_ALT
+		else:
+			_adattivi.append({"ctrl": sc, "contenuto": contenuto, "rtl": false})
+	return pan
 
 ## Chiede di ricalcolare l’altezza del pannello (una sola volta per fotogramma).
 func _pianifica_adatta() -> void:
@@ -463,10 +487,13 @@ func _pianifica_adatta() -> void:
 
 func _adatta_pannello() -> void:
 	await get_tree().process_frame
+	# i contenuti a capo (comandi a gruppi) misurano bene solo a larghezza definitiva: si azzera, si lascia ridisporre, si misura
+	for v in _adattivi:
+		if not v.rtl and is_instance_valid(v.ctrl) and not v.get("fisso", false):
+			(v.ctrl as Control).custom_minimum_size.y = 0.0
+	await get_tree().process_frame
 	_adatta_pendente = false
 	var massimo := clampf(get_viewport().get_visible_rect().size.y * 0.30, 170.0, 300.0)
-	var voci: Array = []
-	var piu_alto := 0.0
 	for v in _adattivi:
 		var c: Control = v.ctrl
 		if not is_instance_valid(c) or not c.is_visible_in_tree():
@@ -476,14 +503,14 @@ func _adatta_pannello() -> void:
 			h = float((c as RichTextLabel).get_content_height()) + 4.0
 		else:
 			h = (v.contenuto as Control).get_combined_minimum_size().y + 2.0
-		voci.append([c, h])
-		piu_alto = maxf(piu_alto, h)
-	var alt := clampf(piu_alto, 60.0, massimo)
-	if riproducendo:
-		alt = maxf(alt, _alt_passo)
-		_alt_passo = alt
-	for v in voci:
-		(v[0] as Control).custom_minimum_size.y = alt
+		h = clampf(h, 40.0, massimo)
+		if riproducendo:
+			# nello stesso passo un box può solo crescere, così la mappa non ballonzola
+			h = maxf(h, float(v.get("alt", 0.0)))
+			v["alt"] = h
+		c.custom_minimum_size.y = h
+	await get_tree().process_frame
+	mappa.margine_basso = barra_azioni.size.y + 8.0
 
 func _divisore() -> Control:
 	var c := ColorRect.new()
@@ -893,12 +920,14 @@ func _chips_soldato(a: Dictionary, in_round: bool) -> HFlowContainer:
 	return stati
 
 ## Carta americana, nello stile di quelle tedesche: titolo, immagine sopra, caratteristiche sotto.
-func _carta_americana(a: Dictionary) -> Control:
+func _carta_americana(a: Dictionary, in_chi := false) -> Control:
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(CARTA_W, 0)
 	pc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pc.add_theme_stylebox_override("panel", Tema.scatola(Color("0d0d0b"), Color("3c4a2a"), 2, 7, 0))
+	if in_chi:
+		pc.custom_minimum_size.y = CHI_ALT
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 0)
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -924,6 +953,7 @@ func _carta_americana(a: Dictionary) -> Control:
 	img.custom_minimum_size = Vector2(CARTA_W, 104)
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if a.stato == "morto":
 		img.modulate = Color(0.45, 0.45, 0.45)
@@ -942,7 +972,6 @@ func _carta_americana(a: Dictionary) -> Control:
 	vb.add_child(strip)
 	var basso := PanelContainer.new()
 	basso.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	basso.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	basso.add_theme_stylebox_override("panel", Tema.scatola(Color("0d0d0b"), Color.TRANSPARENT, 0, 0, 6))
 	var bv := VBoxContainer.new()
 	bv.add_theme_constant_override("separation", 3)
@@ -1119,7 +1148,7 @@ func _chi_us_mostra(a: Dictionary, nomi: Array) -> void:
 	box_chi_us.visible = not a.is_empty()
 	if a.is_empty():
 		return
-	chi_us_scheda.add_child(_carta_americana(a))
+	chi_us_scheda.add_child(_carta_americana(a, true))
 	chi_us_gruppo.text = "" if nomi.size() <= 1 else "Si muove con %s." % ", ".join(nomi.slice(1))
 	chi_us_gruppo.visible = chi_us_gruppo.text != ""
 
@@ -2121,7 +2150,8 @@ func _riproduci(ripetizione := false) -> void:
 	mappa.fine_riproduzione()
 	mappa.linee = []
 	riproducendo = false
-	_alt_passo = 0.0
+	for v in _adattivi:
+		v["alt"] = 0.0
 	_agente_centrato = ""
 	stato_vis = {}
 	_ultimo_esito = _riassunto_tiro(tiro_proprio) if passi.size() == 1 and passi[0].tipo == "comando" else ""
@@ -2197,7 +2227,8 @@ func _pedina_scheda(x: Dictionary) -> void:
 	sch_pedina.visible = tex != null
 
 func _prepara_scheda(ps: Dictionary) -> void:
-	_alt_passo = 0.0
+	for v in _adattivi:
+		v["alt"] = 0.0
 	_perche_righe = []
 	_perche_par = []
 	_esito_righe = []
@@ -2360,7 +2391,7 @@ func _prepara_scheda(ps: Dictionary) -> void:
 				var a: Dictionary = st.unita[attori[0]]
 				_pedina_scheda(a)
 				if not a.get("carro_us", false) and not a.get("artiglieria", false):
-					sch_us.add_child(_carta_americana(a))
+					sch_us.add_child(_carta_americana(a, true))
 					sch_us.visible = true
 					sch_testa.visible = false
 				sch_titolo.text = ("%s %s" % [a.lettera, str(a.nome).to_upper()]) if attori.size() == 1 else "GRUPPO " + ", ".join(attori)
@@ -2965,6 +2996,7 @@ func _mostra_modulo(anima := true, verso := 1) -> void:
 	var img := TextureRect.new()
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var copertina: int = (mod[3] as Array)[0] if not (mod[3] as Array).is_empty() else 1
 	var percorso := "res://assets/missioni/missione%d.jpg" % copertina
@@ -3203,6 +3235,7 @@ func _scheda_missione(n: int, pronta: bool, scelta: bool) -> Control:
 	var img := TextureRect.new()
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var percorso := "res://assets/missioni/missione%d.jpg" % n
 	if ResourceLoader.exists(percorso):
