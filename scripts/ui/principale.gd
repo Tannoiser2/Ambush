@@ -2814,12 +2814,13 @@ const MODULI := [
 	["CAMPAGNA", "Le missioni in fila con la stessa squadra", "In preparazione: per ora ogni missione si gioca da sola.", []],
 ]
 var _modulo_carosello := 0
-var _carosello_scheda: Control
-var _carosello_punti: HBoxContainer
+var _copertine: Array = []
 var _colonna_descrizione: VBoxContainer
 var _colonna_opzioni: VBoxContainer
+var _opz_a: VBoxContainer
+var _opz_b: VBoxContainer
 var _bottoni_missione: HBoxContainer
-var _carosello_premuto := -1.0
+var _carta_descrizione: Control
 
 func _indice_modulo(n: int) -> int:
 	return 0 if n <= 8 else (1 if n <= 12 else (2 if n <= 18 else 3))
@@ -2875,180 +2876,172 @@ func _scegli_missione(scelta := -1) -> void:
 	else:
 		_missione_scelta = _ultima_missione()
 	_modulo_carosello = _indice_modulo(_missione_scelta)
-	# corpo: due colonne (o due fasce in verticale)
-	var orizzontale := size.x >= size.y * 1.05
-	var corpo: BoxContainer = HBoxContainer.new() if orizzontale else VBoxContainer.new()
-	corpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	corpo.add_theme_constant_override("separation", 12)
-	vb.add_child(corpo)
-	var sinistra := VBoxContainer.new()
-	sinistra.add_theme_constant_override("separation", 8)
-	sinistra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sinistra.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sinistra.size_flags_stretch_ratio = 1.15 if orizzontale else 1.0
-	corpo.add_child(sinistra)
-	var destra := VBoxContainer.new()
-	destra.add_theme_constant_override("separation", 8)
-	destra.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	destra.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	destra.size_flags_stretch_ratio = 1.0 if orizzontale else 1.25
-	corpo.add_child(destra)
-	# carosello dei moduli
-	var car := HBoxContainer.new()
-	car.add_theme_constant_override("separation", 8)
-	sinistra.add_child(car)
-	var prec := Tema.bottone("<", func(): _gira_carosello(-1), "Modulo precedente")
-	var succ := Tema.bottone(">", func(): _gira_carosello(1), "Modulo successivo")
-	for b in [prec, succ]:
-		b.custom_minimum_size = Vector2(46, 0)
-		b.add_theme_font_size_override("font_size", 26)
-	car.add_child(prec)
-	_carosello_scheda = Control.new()
-	_carosello_scheda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_carosello_scheda.custom_minimum_size = Vector2(200, clampf(size.y * (0.19 if orizzontale else 0.13), 110.0, 230.0))
-	_carosello_scheda.clip_contents = true
-	_carosello_scheda.mouse_filter = Control.MOUSE_FILTER_STOP
-	_carosello_scheda.gui_input.connect(_input_carosello)
-	car.add_child(_carosello_scheda)
-	car.add_child(succ)
-	_carosello_punti = HBoxContainer.new()
-	_carosello_punti.alignment = BoxContainer.ALIGNMENT_CENTER
-	_carosello_punti.add_theme_constant_override("separation", 6)
-	sinistra.add_child(_carosello_punti)
+	# dall'alto in basso: copertine dei moduli, missioni del modulo in una fascia orizzontale, poi descrizione e opzioni
+	var riga_moduli := HBoxContainer.new()
+	riga_moduli.add_theme_constant_override("separation", 10)
+	riga_moduli.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var largo := size.x >= size.y * 1.6
+	riga_moduli.size_flags_stretch_ratio = 1.25 if largo else 0.95
+	vb.add_child(riga_moduli)
+	_copertine = []
+	for i in MODULI.size():
+		var cop := _copertina_modulo(i)
+		riga_moduli.add_child(cop)
+		_copertine.append(cop)
 	_griglia_missioni = GridContainer.new()
 	_griglia_missioni.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_griglia_missioni.size_flags_stretch_ratio = 1.2 if largo else 1.05
 	_griglia_missioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_griglia_missioni.add_theme_constant_override("h_separation", 10)
-	_griglia_missioni.add_theme_constant_override("v_separation", 10)
-	sinistra.add_child(_griglia_missioni)
-	# descrizione della missione (carta) con i pulsanti, sotto le opzioni
+	_griglia_missioni.add_theme_constant_override("h_separation", 8)
+	_griglia_missioni.add_theme_constant_override("v_separation", 8)
+	vb.add_child(_griglia_missioni)
+	var basso := HBoxContainer.new()
+	basso.add_theme_constant_override("separation", 12)
+	basso.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	basso.size_flags_stretch_ratio = 2.0 if largo else 2.3
+	vb.add_child(basso)
+	# descrizione della missione (carta) con i pulsanti
 	var carta := PanelContainer.new()
 	carta.add_theme_stylebox_override("panel", Tema.carta(12))
-	carta.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	carta.size_flags_stretch_ratio = 1.15
-	destra.add_child(carta)
+	carta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	carta.size_flags_stretch_ratio = 1.0
+	carta.clip_contents = true
+	_carta_descrizione = carta
+	basso.add_child(carta)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 8)
 	carta.add_child(cv)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.clip_contents = true
 	cv.add_child(sc)
 	_colonna_descrizione = VBoxContainer.new()
 	_colonna_descrizione.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_colonna_descrizione.add_theme_constant_override("separation", 8)
+	_colonna_descrizione.add_theme_constant_override("separation", 6)
 	sc.add_child(_colonna_descrizione)
 	_bottoni_missione = HBoxContainer.new()
 	_bottoni_missione.alignment = BoxContainer.ALIGNMENT_END
 	_bottoni_missione.add_theme_constant_override("separation", 8)
 	cv.add_child(_bottoni_missione)
+	# opzioni su due colonne: grafica a sinistra, partita e salvataggi a destra
 	var opz := PanelContainer.new()
 	opz.add_theme_stylebox_override("panel", Tema.pannello_oliva(10))
-	opz.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	opz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opz.size_flags_stretch_ratio = 1.0
-	destra.add_child(opz)
-	var so := ScrollContainer.new()
-	so.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	opz.add_child(so)
-	_colonna_opzioni = VBoxContainer.new()
-	_colonna_opzioni.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_colonna_opzioni.add_theme_constant_override("separation", 6)
-	so.add_child(_colonna_opzioni)
+	basso.add_child(opz)
+	var rop := HBoxContainer.new()
+	rop.add_theme_constant_override("separation", 16)
+	opz.add_child(rop)
+	for k in 2:
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 5)
+		rop.add_child(col)
+		if k == 0:
+			_opz_a = col
+		else:
+			_opz_b = col
+	_colonna_opzioni = _opz_a
 	_mostra_modulo(false)
 	_mostra_missione_scelta(_missione_scelta)
 
-func _gira_carosello(d: int) -> void:
-	_modulo_carosello = posmod(_modulo_carosello + d, MODULI.size())
-	_mostra_modulo(true, d)
-
-## Trascinando la scheda del modulo a destra o a sinistra si passa al modulo vicino; un tocco non fa nulla.
-func _input_carosello(ev: InputEvent) -> void:
-	var premuto := false
-	var x := 0.0
-	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		premuto = (ev as InputEventMouseButton).pressed
-		x = (ev as InputEventMouseButton).position.x
-	elif ev is InputEventScreenTouch:
-		premuto = (ev as InputEventScreenTouch).pressed
-		x = (ev as InputEventScreenTouch).position.x
-	else:
-		return
-	if premuto:
-		_carosello_premuto = x
-	elif _carosello_premuto >= 0.0:
-		var dx := x - _carosello_premuto
-		_carosello_premuto = -1.0
-		if absf(dx) > 50.0:
-			_gira_carosello(-1 if dx > 0 else 1)
-
-## Disegna la scheda del modulo nel carosello, i pallini e le missioni del modulo.
-func _mostra_modulo(anima := true, verso := 1) -> void:
-	var mod: Array = MODULI[_modulo_carosello]
-	for c in _carosello_scheda.get_children():
-		c.queue_free()
-	var scheda := PanelContainer.new()
+## Copertina della scatola di un modulo: illustrazione della prima missione, fascia nel colore del modulo con il nome,
+## costola a sinistra. Un tocco apre il modulo.
+func _copertina_modulo(i: int) -> Control:
+	var mod: Array = MODULI[i]
 	var colore: Color = COLORI_MODULI.get(mod[0], Color("4a4a3a"))
-	scheda.add_theme_stylebox_override("panel", Tema.scatola(Color("2b2d22"), Tema.OTTONE, 2, 5, 0))
-	scheda.clip_contents = true
-	scheda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_carosello_scheda.add_child(scheda)
-	scheda.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var cop := PanelContainer.new()
+	cop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cop.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cop.custom_minimum_size = Vector2(90, 70)
+	cop.clip_contents = true
+	cop.mouse_filter = Control.MOUSE_FILTER_STOP
+	cop.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	cop.tooltip_text = "%s · %s" % [mod[0], mod[1]]
+	cop.add_theme_stylebox_override("panel", Tema.scatola(Color("1c1d15"), Color("5a5a44"), 2, 4, 0))
+	cop.gui_input.connect(func(ev):
+		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed):
+			_apri_modulo(i))
 	var img := TextureRect.new()
+	img.name = "img"
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	img.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var copertina: int = (mod[3] as Array)[0] if not (mod[3] as Array).is_empty() else 1
+	var intervallo: Array = mod[3]
+	var copertina: int = int(intervallo[0]) if not intervallo.is_empty() else 1
 	var percorso := "res://assets/missioni/missione%d.jpg" % copertina
 	if ResourceLoader.exists(percorso):
 		img.texture = load(percorso)
-	img.modulate = Color(0.55, 0.55, 0.5) if not (mod[3] as Array).is_empty() else Color(0.3, 0.3, 0.3)
-	scheda.add_child(img)
+	cop.add_child(img)
+	var piano := HBoxContainer.new()
+	piano.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	piano.add_theme_constant_override("separation", 0)
+	cop.add_child(piano)
+	var costola := ColorRect.new()
+	costola.color = colore.darkened(0.25)
+	costola.custom_minimum_size = Vector2(12, 0)
+	costola.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	piano.add_child(costola)
 	var testo := VBoxContainer.new()
 	testo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	testo.add_theme_constant_override("separation", 2)
+	testo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	testo.alignment = BoxContainer.ALIGNMENT_END
-	scheda.add_child(testo)
+	testo.add_theme_constant_override("separation", 0)
+	piano.add_child(testo)
 	var fascia := PanelContainer.new()
 	fascia.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fascia.add_theme_stylebox_override("panel", Tema.scatola(Color(colore, 0.9), Color.TRANSPARENT, 0, 0, 10))
+	fascia.add_theme_stylebox_override("panel", Tema.scatola(Color(colore, 0.93), Color.TRANSPARENT, 0, 0, 8))
 	testo.add_child(fascia)
 	var fv := VBoxContainer.new()
 	fv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fv.add_theme_constant_override("separation", 0)
 	fascia.add_child(fv)
-	var nome := Tema.titolo(str(mod[0]), 30, Tema.CARTA)
+	var nome := Tema.titolo(str(mod[0]), 26, Tema.CARTA)
 	nome.clip_text = true
-	nome.custom_minimum_size = Vector2(60, 0)
+	nome.custom_minimum_size = Vector2(40, 0)
+	nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fv.add_child(nome)
-	var sott := Tema.etichetta(str(mod[1]), Tema.testo_bold, 15, Tema.OTTONE)
+	var brevi := ["Gioco base", "Espansione", "Espansione", "Espansione", "In preparazione"]
+	var sott := Tema.etichetta(brevi[i] + ((" · missioni %d–%d" % [intervallo[0], intervallo[1]]) if not intervallo.is_empty() else ""), Tema.testo_bold, 14, Tema.OTTONE)
 	sott.clip_text = true
-	sott.custom_minimum_size = Vector2(60, 0)
+	sott.custom_minimum_size = Vector2(40, 0)
+	sott.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fv.add_child(sott)
-	var desc := Tema.etichetta(str(mod[2]), Tema.testo, 14, Tema.CARTA)
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(120, 0)
-	desc.max_lines_visible = 2
-	fv.add_child(desc)
-	if anima:
-		scheda.modulate.a = 0.0
-		scheda.position.x = 60.0 * verso
-		var tw := scheda.create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tw.tween_property(scheda, "modulate:a", 1.0, 0.22)
-		tw.tween_property(scheda, "position:x", 0.0, 0.22)
-	# pallini: uno per modulo, si toccano per saltare
-	for c in _carosello_punti.get_children():
-		c.queue_free()
-	for i in MODULI.size():
-		var pt := Tema.bottone(str(MODULI[i][0]), func(): _modulo_carosello = i; _mostra_modulo(true, 1))
-		pt.add_theme_font_size_override("font_size", 12)
-		pt.custom_minimum_size = Vector2(0, 30)
-		pt.clip_text = true
-		pt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if i == _modulo_carosello:
-			pt.add_theme_color_override("font_color", Color("fff3c4"))
-			pt.add_theme_stylebox_override("normal", Tema.scatola(Color("6b5a22"), Tema.OTTONE, 2, 3, 6))
-		_carosello_punti.add_child(pt)
+	var cornice := Panel.new()
+	cornice.name = "cornice"
+	cornice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cornice.add_theme_stylebox_override("panel", Tema.scatola(Color.TRANSPARENT, Tema.OTTONE, 4, 4, 0))
+	cop.add_child(cornice)
+	return cop
+
+## Tocco su una copertina: si apre il modulo e si sceglie la sua prima missione (o l'ultima già scelta, se è dentro).
+func _apri_modulo(i: int) -> void:
+	var intervallo: Array = MODULI[i][3]
+	if intervallo.is_empty():
+		_modulo_carosello = i
+		_mostra_modulo(false)
+		return
+	if _indice_modulo(_missione_scelta) == i:
+		_modulo_carosello = i
+		_mostra_modulo(false)
+	else:
+		_mostra_missione_scelta(int(intervallo[0]))
+
+func _gira_carosello(d: int) -> void:
+	_apri_modulo(posmod(_modulo_carosello + d, MODULI.size()))
+
+## Disegna le copertine (quella aperta con la cornice d'ottone, le altre più scure) e le missioni del modulo aperto.
+func _mostra_modulo(_anima := true, _verso := 1) -> void:
+	var mod: Array = MODULI[_modulo_carosello]
+	for i in _copertine.size():
+		var cop: Control = _copertine[i]
+		if not is_instance_valid(cop):
+			continue
+		var aperta := i == _modulo_carosello
+		(cop.get_node("cornice") as Control).visible = aperta
+		(cop.get_node("img") as Control).modulate = Color(0.95, 0.95, 0.9) if aperta else Color(0.5, 0.5, 0.47)
 	# missioni del modulo
 	for c in _griglia_missioni.get_children():
 		c.queue_free()
@@ -3068,7 +3061,7 @@ func _mostra_modulo(anima := true, verso := 1) -> void:
 		_griglia_missioni.add_child(vuoto)
 		return
 	var quante: int = int(intervallo[1]) - int(intervallo[0]) + 1
-	_griglia_missioni.columns = 4 if quante >= 8 else (3 if quante == 6 else 2)
+	_griglia_missioni.columns = quante
 	var pronte := Partita.disponibili()
 	for n in range(int(intervallo[0]), int(intervallo[1]) + 1):
 		var sch := _scheda_missione(n, n in pronte, n == _missione_scelta)
@@ -3079,18 +3072,19 @@ func _mostra_modulo(anima := true, verso := 1) -> void:
 func _riga_opzione(nome: String, voci: Array, attuale: int, cb: Callable, tip := "") -> void:
 	var riga := HBoxContainer.new()
 	riga.add_theme_constant_override("separation", 6)
-	var l := Tema.etichetta(nome, Tema.stencil, 15, Tema.KAKI)
-	l.custom_minimum_size = Vector2(112, 0)
+	var l := Tema.etichetta(nome, Tema.stencil, 14, Tema.KAKI)
+	l.custom_minimum_size = Vector2(88, 0)
+	l.clip_text = true
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.tooltip_text = tip
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	riga.add_child(l)
 	for i in voci.size():
 		var b := Tema.bottone(str(voci[i]), cb.bind(i), tip)
-		b.custom_minimum_size = Vector2(96, 34)
+		b.custom_minimum_size = Vector2(72, 32)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 13)
 		if i == attuale:
 			b.add_theme_color_override("font_color", Color("fff3c4"))
 			b.add_theme_stylebox_override("normal", Tema.scatola(Color("6b5a22"), Tema.OTTONE, 2, 3, 6))
@@ -3103,10 +3097,13 @@ func _titolo_opzioni(t: String) -> void:
 
 ## Tutte le opzioni di gioco nella colonna di destra: grafica, partita, salvataggi.
 func _mostra_opzioni() -> void:
-	if _colonna_opzioni == null or not is_instance_valid(_colonna_opzioni):
+	if _opz_a == null or not is_instance_valid(_opz_a):
 		return
-	for c in _colonna_opzioni.get_children():
+	for c in _opz_a.get_children():
 		c.queue_free()
+	for c in _opz_b.get_children():
+		c.queue_free()
+	_colonna_opzioni = _opz_a
 	_titolo_opzioni("GRAFICA")
 	var g := _pref_grafica
 	_riga_opzione("MAPPA", ["Originale", "Realistica"], int(bool(g.mappa)), func(i): _opzione_grafica("mappa", i == 1), "La mappa realistica è un ridisegno moderno: stessi esagoni, stesso terreno")
@@ -3115,6 +3112,7 @@ func _mostra_opzioni() -> void:
 	_riga_opzione("CARTE", ["Originali", "Ridisegnate"], int(bool(g.get("carte", true))), func(i): _opzione_grafica("carte", i == 1), "Carte dei tedeschi; per le missioni 1–8 esistono solo ridisegnate")
 	_riga_opzione("METEO", ["Spento", "Acceso"], int(bool(g.get("meteo", true))), func(i): _opzione_grafica("meteo", i == 1), "Neve e pioggia nella vista 3D: solo un effetto")
 	_riga_opzione("COMANDO", ["Nascosto", "Mostrato"], int(bool(g.comando)), func(i): _opzione_grafica("comando", i == 1), "Chi è in comando e gli esagoni entro due dal comandante")
+	_colonna_opzioni = _opz_b
 	_titolo_opzioni("PARTITA")
 	_riga_opzione("MODO", ["Passo passo", "Automatico"], int(automatico), func(i): automatico = i == 1; _salva_preferenze(); _aggiorna_bottoni_scheda(); _mostra_opzioni(), "Passo passo: ogni azione aspetta «Continua»")
 	_riga_opzione("VELOCITÀ", ["Normale", "Doppia"], int(mappa != null and mappa.velocita > 1.5), func(i): mappa.velocita = 2.5 if i == 1 else 1.0; _salva_preferenze(); _aggiorna_bottoni_scheda(); _mostra_opzioni(), "Velocità delle animazioni")
@@ -3191,6 +3189,31 @@ func _mostra_missione_scelta(n: int) -> void:
 	for b in _bottoni_missione.get_children():
 		b.custom_minimum_size = Vector2(0, 42)
 	_mostra_opzioni()
+	_adatta_descrizione()
+
+## Fa stare la descrizione nella carta senza scorrimento: se il testo è troppo lungo rimpicciolisce i caratteri, a passi.
+func _adatta_descrizione() -> void:
+	var col := _colonna_descrizione
+	if col == null or not is_instance_valid(col):
+		return
+	var sc := col.get_parent() as Control
+	var fattore := 1.0
+	for tentativo in 7:
+		await get_tree().process_frame
+		if not is_instance_valid(col) or col != _colonna_descrizione:
+			return
+		var serve := col.get_combined_minimum_size().y
+		var c_e := sc.size.y
+		if serve <= c_e + 1.0 or fattore <= 0.55:
+			return
+		fattore = maxf(0.55, fattore * maxf(0.8, c_e / serve))
+		for l in col.get_children():
+			if l is RichTextLabel:
+				if not l.has_meta("dim0"):
+					l.set_meta("dim0", l.get_theme_font_size("normal_font_size"))
+				var d := maxi(10, roundi(float(l.get_meta("dim0")) * fattore))
+				l.add_theme_font_size_override("normal_font_size", d)
+				l.add_theme_font_size_override("bold_font_size", d)
 
 const Effetti3DMeteo = preload("res://scripts/ui/effetti3d.gd")
 const EditorMappeScript = preload("res://scripts/ui/editor_mappe.gd")
