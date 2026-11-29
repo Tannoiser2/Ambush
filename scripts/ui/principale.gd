@@ -2400,13 +2400,16 @@ func _prepara_scheda(ps: Dictionary) -> void:
 	sch_titolo.add_theme_font_size_override("font_size", 18 if sch_titolo.text.length() <= 11 else 15)
 	_render_scheda()
 
+## Sottilissima linea tra un paragrafo e il successivo, nei box PERCHÉ e COSA SUCCEDE.
+const SEPARATORE := "\n[hr width=100% height=1 color=#6f6a52]"
+
 func _render_scheda() -> void:
 	# Il paragrafo più recente sta in alto; quelli che l’hanno preceduto restano sotto, attenuati.
 	var righe: Array = _perche_righe.duplicate()
 	for i in range(_perche_par.size() - 1, -1, -1):
 		righe.append(_perche_par[i] if i == _perche_par.size() - 1 else _col(_perche_par[i].replace("[b]", "").replace("[/b]", ""), "8f8866"))
-	sch_perche.text = "\n".join(righe)
-	sch_esito.text = "\n".join(_esito_righe)
+	sch_perche.text = SEPARATORE.join(righe)
+	sch_esito.text = SEPARATORE.join(_esito_righe)
 	_pianifica_adatta()
 
 ## Riga della cronaca dentro la scheda dell’azione.
