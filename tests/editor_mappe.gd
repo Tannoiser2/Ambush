@@ -461,6 +461,21 @@ func _prove_modalita(ed) -> void:
 				if trovato:
 					break
 	verifica(trovato, "nessun lato di edificio ha una parete 3D adatta")
+	# «Aperture dai lati»: restano solo le aperture del gioco
+	var case_prima: Array = (ed.d3.case as Array).duplicate(true)
+	ed.aperture_dai_lati()
+	var aperture := 0
+	for st2 in ed.d3.case:
+		for l in st2.lati:
+			for sg in l:
+				if str(sg[2]) in ["porta", "finestra"]:
+					aperture += 1
+	var del_gioco := 0
+	for kk2 in ed.ter.lati:
+		if str(ed.ter.lati[kk2]) in ["door", "window"]:
+			del_gioco += 1
+	verifica(aperture > 0 and aperture <= del_gioco * 2, "«Aperture dai lati» non lascia solo quelle del gioco (%d contro %d lati)" % [aperture, del_gioco])
+	ed.d3["case"] = case_prima
 	# Linea di vista di prova: libera fra vicini in campo aperto, bloccata da un bosco in mezzo
 	ed._imposta_modo("los")
 	for hx in ["C3", "C4", "C5"]:

@@ -982,7 +982,7 @@ func _tavolozza() -> void:
 					["2 piani", func(): piani_stanza(2), "L'edificio della stanza scelta prende il primo piano (in 3D diventa più alto)"],
 					["Allinea esagoni", allinea_esagoni, "Gli esagoni coperti dalla stanza diventano edificio, quelli rimasti fuori tornano liberi"]], 2)
 			_titolo_tav("PORTE E FINESTRE DEL GIOCO")
-			_spiega("Porte e finestre messe nel modo «Lati» (quelle che contano per vista e movimento) si riportano da sole sulla parete 3D più vicina. Questo pulsante lo fa per tutta la mappa; dove nessuna parete passa per il lato non cambia niente.")
+			_spiega("Porte e finestre messe nel modo «Lati» (quelle che contano per vista e movimento) si riportano da sole sulla parete 3D più vicina. Questo pulsante rifà tutta la mappa: toglie le porte e le finestre vecchie del piano terra e lascia solo quelle del gioco (i varchi restano). Se non ti piace, «Annulla».")
 			_azioni([["Aperture dai lati", aperture_dai_lati, "Mette sul modello 3D le porte e le finestre scritte sui lati degli esagoni"]], 1)
 			_titolo_tav("DALLA SELEZIONE")
 			_etichetta_sel = _spiega("")
@@ -1793,6 +1793,19 @@ func apertura_da_lato(k: String) -> int:
 ## Riporta sul 3D tutte le porte e le finestre scritte sui lati della mappa.
 func aperture_dai_lati() -> void:
 	_inizia_tratto()
+	# prima si tolgono le porte e le finestre vecchie del piano terra (i varchi fra le stanze restano)
+	for st in d3.case:
+		var lista: Array = st.lati
+		for j in lista.size():
+			var segs: Array = []
+			for sg in lista[j]:
+				var tp := str(sg[2])
+				tp = "muro" if tp in ["porta", "finestra"] else tp
+				if not segs.is_empty() and str(segs[-1][2]) == tp:
+					segs[-1][1] = sg[1]
+				else:
+					segs.append([sg[0], sg[1], tp])
+			lista[j] = segs
 	var n := 0
 	var saltate := 0
 	for k in ter.lati:
@@ -1803,7 +1816,7 @@ func aperture_dai_lati() -> void:
 				saltate += 1
 	_fine_tratto()
 	_rid()
-	_dici("Aperture riportate sul 3D: %d. Lati senza una parete adatta, lasciati stare: %d." % [n, saltate])
+	_dici("Tolte le aperture vecchie del piano terra. Riportate dai lati: %d. Lati senza una parete adatta: %d." % [n, saltate])
 
 # ------------------------------------------------------------------ selezione
 func _op_effettiva() -> String:
