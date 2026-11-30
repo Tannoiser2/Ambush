@@ -1391,22 +1391,37 @@ func _muri_curvi(padre: Node3D, t: Terreno) -> void:
 ## Una stanza come è stampata: la faccia esterna dei muri sta esattamente sul contorno disegnato;
 ## finestre con telaio, vetri, persiane e davanzale, porte di legno, tetto a padiglione con gronda e coppi.
 ## «piani» 2 o più: muri più alti; una stanza piccola (una torre, come il campanile) ha anche la merlatura.
+## Pareti del primo piano quando la stanza non ne ha di proprie: le stesse del piano terra, ma le porte diventano finestre.
+func _lati_primo_piano(lati: Array) -> Array:
+	var out: Array = []
+	for l in lati:
+		var segs: Array = []
+		for sg in l:
+			segs.append([sg[0], sg[1], "finestra" if str(sg[2]) == "porta" else sg[2]])
+		out.append(segs)
+	return out
+
 func _stanza(padre: Node3D, st: Dictionary, angoli: Array, pietra: bool, piani: int, indice: int) -> void:
 	var nang := angoli.size()
-	var base := 1e9
 	var centro := Vector2.ZERO
 	for p in angoli:
-		base = minf(base, altezza_px(p))
 		centro += p
 	centro /= float(nang)
-	base = minf(base, altezza_px(centro)) - 0.05
+	# il pavimento sta al livello degli esagoni dell'edificio (il più basso, se sono a quote diverse):
+	# non segue il terreno che scende verso un ruscello o una gola sotto i bordi della pianta
+	var base := altezza_px(centro)
+	for h in st.hex:
+		base = minf(base, altezza_px(centro_px(str(h))))
+	base -= 0.05
 	# il verso dei vertici decide da che parte è l'interno
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(st.angoli))
 	var intonacata := pietra and rng.randf() < 0.55
 	var campanile: bool = piani > 1 and st.hex.size() <= 1
 	var h_muri := ALTEZZA_CASA + (piani - 1) * 0.8
-	var due_piani: bool = piani > 1 and st.has("lati2")
+	var due_piani: bool = piani > 1
+	# senza pareti proprie per il primo piano (campo «lati2») si ripetono quelle del piano terra, con finestre al posto delle porte
+	var lati_alti: Array = st.lati2 if st.has("lati2") else _lati_primo_piano(st.lati)
 	var h1 := ALTEZZA_CASA if due_piani else h_muri
 	var muri := SurfaceTool.new()
 	muri.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1436,7 +1451,7 @@ func _stanza(padre: Node3D, st: Dictionary, angoli: Array, pietra: bool, piani: 
 		# piano terra con le sue pareti; se la stanza ha pareti proprie per il primo piano («lati2»), quelle stanno sopra
 		var piani_lati: Array = [[st.lati, base, h1]]
 		if due_piani:
-			piani_lati.append([st.lati2, base + h1, h_muri - h1])
+			piani_lati.append([lati_alti, base + h1, h_muri - h1])
 		for pl in piani_lati:
 			var elenco: Array = pl[0]
 			var b0: float = pl[1]
@@ -1460,6 +1475,12 @@ func _stanza(padre: Node3D, st: Dictionary, angoli: Array, pietra: bool, piani: 
 		if due_piani:
 			# cornice tra i due piani
 			_blocco_uv(zoccolo, p - perp * 1.3, q - perp * 1.3, perp, base + h1 - 0.04, base + h1 + 0.03, SPESSORE_MURO + 0.012, p, 0.6)
+		# fondazione: il muro scende fino al terreno più basso lungo il lato, così non resta sospeso sopra una gola
+		var fondo := base
+		for k in 7:
+			fondo = minf(fondo, altezza_px(p.lerp(q, k / 6.0)))
+		if fondo < base - 0.02:
+			_blocco_uv(zoccolo, p - perp * 1.1, q - perp * 1.1, perp, fondo - 0.05, base + 0.05, SPESSORE_MURO + 0.01, p, 0.6)
 		# zoccolo e cornicione lungo tutto il lato
 		_blocco_uv(zoccolo, p - perp * 1.2, q - perp * 1.2, perp, base, base + 0.1, SPESSORE_MURO + 0.012, p, 0.6)
 		_blocco_uv(zoccolo, p - perp * 1.5, q - perp * 1.5, perp, base + h_muri - 0.05, base + h_muri, SPESSORE_MURO + 0.015, p, 0.6)
