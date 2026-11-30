@@ -981,6 +981,9 @@ func _tavolozza() -> void:
 					["1 piano", func(): piani_stanza(1), "L'edificio della stanza scelta torna a un solo piano"],
 					["2 piani", func(): piani_stanza(2), "L'edificio della stanza scelta prende il primo piano (in 3D diventa più alto)"],
 					["Allinea esagoni", allinea_esagoni, "Gli esagoni coperti dalla stanza diventano edificio, quelli rimasti fuori tornano liberi"]], 2)
+			_titolo_tav("PORTE E FINESTRE DEL GIOCO")
+			_spiega("Porte e finestre messe nel modo «Lati» (quelle che contano per vista e movimento) si riportano da sole sulla parete 3D più vicina. Questo pulsante lo fa per tutta la mappa; dove nessuna parete passa per il lato non cambia niente.")
+			_azioni([["Aperture dai lati", aperture_dai_lati, "Mette sul modello 3D le porte e le finestre scritte sui lati degli esagoni"]], 1)
 			_titolo_tav("DALLA SELEZIONE")
 			_etichetta_sel = _spiega("")
 			_etichetta_sel.add_theme_color_override("font_color", COLORE_SEL)
@@ -1730,10 +1733,77 @@ func _dipingi_lato(p: Vector2) -> void:
 	if _toccato.has(k):
 		return
 	_toccato[k] = true
+	var prima := str(ter.lati.get(k, ""))
 	if tipo_lato == "":
 		ter.lati.erase(k)
 	else:
 		ter.lati[k] = tipo_lato
+	# porte e finestre del gioco si riportano sul modello 3D, dove la parete di una stanza passa per quel lato
+	if prima in ["door", "window"] or tipo_lato in ["door", "window"]:
+		if apertura_da_lato(k) > 0:
+			_dici("Aggiornata anche la parete 3D della stanza.")
+		elif tipo_lato in ["door", "window"]:
+			_dici("Lato cambiato; nessuna parete 3D passa di qui, il modello resta com'è.")
+
+## Riporta sul modello 3D (piano terra) il lato k del gioco: dove la linea fra i centri dei due esagoni attraversa la
+## parete di una stanza, vicino al lato, mette una porta o una finestra; se il lato non è più un'apertura rimette il muro.
+## Restituisce quante pareti ha cambiato (0 se nessuna parete passa abbastanza vicino: allora non tocca niente).
+func apertura_da_lato(k: String) -> int:
+	var pp := k.split("|")
+	if pp.size() != 2:
+		return 0
+	var p1 := MappaScript.centro_tex(pp[0])
+	var p2 := MappaScript.centro_tex(pp[1])
+	var mezzo := (p1 + p2) / 2.0
+	var tl := str(ter.lati.get(k, ""))
+	var tipo: String = {"door": "porta", "window": "finestra"}.get(tl, "muro")
+	var fatte := 0
+	for i in d3.case.size():
+		var st: Dictionary = d3.case[i]
+		var an := _angoli(st)
+		for j in an.size():
+			var a: Vector2 = an[j]
+			var b: Vector2 = an[(j + 1) % an.size()]
+			var x = Geometry2D.segment_intersects_segment(p1, p2, a, b)
+			if x == null or (x as Vector2).distance_to(mezzo) > RAGGIO * 0.6:
+				continue
+			var lung := maxf(a.distance_to(b), 1.0)
+			var t := a.distance_to(x) / lung
+			var largo: float = (46.0 if tipo == "porta" else 56.0) / lung
+			# la parete deve avere posto per l'apertura, lontano dagli angoli
+			if lung < 70.0 or t < largo * 0.5 + 0.03 or t > 1.0 - largo * 0.5 - 0.03:
+				continue
+			var lista: Array = st.lati
+			while lista.size() < an.size():
+				lista.append([[0.0, 1.0, "muro"]])
+			if tipo == "muro":
+				# si toglie solo l'apertura che sta proprio lì
+				if _tipo_a(lista[j], t) == "muro":
+					continue
+				var seg := _tratto_a(lista[j], t)
+				lista[j] = _metti_tratto(lista[j], float(seg[0]), float(seg[1]), "muro")
+			else:
+				if _tipo_a(lista[j], t) != "muro":
+					var seg := _tratto_a(lista[j], t)
+					lista[j] = _metti_tratto(lista[j], float(seg[0]), float(seg[1]), "muro")
+				lista[j] = _metti_tratto(lista[j], t - largo / 2.0, t + largo / 2.0, tipo)
+			fatte += 1
+	return fatte
+
+## Riporta sul 3D tutte le porte e le finestre scritte sui lati della mappa.
+func aperture_dai_lati() -> void:
+	_inizia_tratto()
+	var n := 0
+	var saltate := 0
+	for k in ter.lati:
+		if str(ter.lati[k]) in ["door", "window"]:
+			if apertura_da_lato(str(k)) > 0:
+				n += 1
+			else:
+				saltate += 1
+	_fine_tratto()
+	_rid()
+	_dici("Aperture riportate sul 3D: %d. Lati senza una parete adatta, lasciati stare: %d." % [n, saltate])
 
 # ------------------------------------------------------------------ selezione
 func _op_effettiva() -> String:

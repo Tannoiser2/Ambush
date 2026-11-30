@@ -423,6 +423,44 @@ func _prove_modalita(ed) -> void:
 	ed.piano_ed = 0
 	ed.piani_stanza(1)
 	verifica(ed._piani_stanza(ic) == 1, "«1 piano» non ha tolto il primo piano")
+	# Una porta sul lato del gioco finisce anche sulla parete 3D che lo attraversa, e togliendola torna il muro
+	var trovato := false
+	for i in ed.d3.case.size():
+		if trovato:
+			break
+		for hb in ed.d3.case[i].get("hex", []):
+			if trovato:
+				break
+			for v in E.vicini(str(hb)):
+				if v == "" or v in ed.d3.case[i].hex:
+					continue
+				var kk: String = E.lato(str(hb), v)
+				var era = ed.ter.lati.get(kk, null)
+				var copia: Array = (ed.d3.case[i].lati as Array).duplicate(true)
+				ed.ter.lati[kk] = "door"
+				if ed.apertura_da_lato(kk) > 0:
+					var porte := 0
+					for l in ed.d3.case[i].lati:
+						for sg in l:
+							if str(sg[2]) == "porta":
+								porte += 1
+					var porte0 := 0
+					for l in copia:
+						for sg in l:
+							if str(sg[2]) == "porta":
+								porte0 += 1
+					verifica(porte >= porte0, "la porta del lato non è arrivata sulla parete 3D")
+					ed.ter.lati.erase(kk)
+					ed.apertura_da_lato(kk)
+					trovato = true
+				if era == null:
+					ed.ter.lati.erase(kk)
+				else:
+					ed.ter.lati[kk] = era
+				ed.d3.case[i]["lati"] = copia
+				if trovato:
+					break
+	verifica(trovato, "nessun lato di edificio ha una parete 3D adatta")
 	# Linea di vista di prova: libera fra vicini in campo aperto, bloccata da un bosco in mezzo
 	ed._imposta_modo("los")
 	for hx in ["C3", "C4", "C5"]:
