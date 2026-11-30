@@ -1,1913 +1,1909 @@
 {
-"mappa": "FG",
+"alture_obiettivo": [],
 "esagoni": {
 "A1": {
-"t": "woods",
-"q": 4
-},
-"A2": {
-"t": "brush",
-"q": 4
-},
-"A3": {
-"t": "woods",
-"q": 3
-},
-"A4": {
-"t": "woods",
-"q": 4
-},
-"A5": {
-"t": "woods",
-"q": 4
-},
-"A6": {
-"t": "woods",
-"q": 2
-},
-"A7": {
-"t": "brush",
-"q": 2
-},
-"A8": {
-"t": "road",
-"q": 2
-},
-"A9": {
-"t": "brush",
-"q": 2
+"q": 4,
+"t": "woods"
 },
 "A10": {
-"t": "woods",
-"q": 2
-},
-"B1": {
-"t": "woods",
-"q": 4
-},
-"B2": {
-"t": "woods",
-"q": 3
-},
-"B3": {
-"t": "woods",
-"q": 4
-},
-"B4": {
-"t": "woods",
-"q": 4
-},
-"B5": {
-"t": "woods",
-"q": 2
-},
-"B6": {
-"t": "brush",
-"q": 2
-},
-"B7": {
-"t": "road",
-"q": 2
-},
-"B8": {
-"t": "brush",
-"q": 2
-},
-"B9": {
-"t": "clear",
-"q": 2
-},
-"C1": {
-"t": "woods",
-"q": 4
-},
-"C2": {
-"t": "woods",
-"q": 4
-},
-"C3": {
-"t": "woods",
-"q": 4
-},
-"C4": {
-"t": "woods",
-"q": 4
-},
-"C5": {
-"t": "woods",
-"q": 2
-},
-"C6": {
-"t": "brush",
-"q": 2
-},
-"C7": {
-"t": "road",
-"q": 2
-},
-"C8": {
-"t": "brush",
-"q": 2
-},
-"C9": {
-"t": "cliff",
-"q": 2
-},
-"C10": {
-"t": "cliff",
-"q": 2
-},
-"D1": {
-"t": "woods",
-"q": 4
-},
-"D2": {
-"t": "woods",
-"q": 4
-},
-"D3": {
-"t": "woods",
-"q": 3
-},
-"D4": {
-"t": "woods",
-"q": 2
-},
-"D5": {
-"t": "brush",
-"q": 2
-},
-"D6": {
-"t": "road",
-"q": 2
-},
-"D7": {
-"t": "brush",
-"q": 2
-},
-"D8": {
-"t": "cliff",
-"q": 2
-},
-"D9": {
-"t": "clear",
-"q": 3
-},
-"E1": {
-"t": "woods",
-"q": 3
-},
-"E2": {
-"t": "woods",
-"q": 3
-},
-"E3": {
-"t": "crater",
-"q": 2
-},
-"E4": {
-"t": "woods",
-"q": 2
-},
-"E5": {
-"t": "brush",
-"q": 2
-},
-"E6": {
-"t": "clear",
-"q": 2
-},
-"E7": {
-"t": "road",
-"q": 2
-},
-"E8": {
-"t": "brush",
-"q": 2
-},
-"E9": {
-"t": "woods",
-"q": 3
-},
-"E10": {
-"t": "woods",
-"q": 3
-},
-"F1": {
-"t": "woods",
-"q": 4
-},
-"F2": {
-"t": "brush",
-"q": 2
-},
-"F3": {
-"t": "road",
-"q": 2
-},
-"F4": {
-"t": "road",
-"q": 2
-},
-"F5": {
-"t": "road",
-"q": 2
-},
-"F6": {
-"t": "road",
-"q": 3
-},
-"F7": {
-"t": "clear",
-"q": 3
-},
-"F8": {
-"t": "woods",
-"q": 3
-},
-"F9": {
-"t": "clear",
-"q": 2
-},
-"G1": {
-"t": "woods",
-"q": 3
-},
-"G2": {
-"t": "woods",
-"q": 3
-},
-"G3": {
-"t": "crater",
-"q": 2
-},
-"G4": {
-"t": "road",
-"q": 2
-},
-"G5": {
-"t": "cliff",
-"q": 2
-},
-"G6": {
-"t": "clear",
-"q": 3
-},
-"G7": {
-"t": "boulder",
-"q": 4
-},
-"G8": {
-"t": "woods",
-"q": 3
-},
-"G9": {
-"t": "brush",
-"q": 2
-},
-"G10": {
-"t": "clear",
-"q": 1
-},
-"H1": {
-"t": "boulder",
-"q": 4
-},
-"H2": {
-"t": "cliff",
-"q": 3
-},
-"H3": {
-"t": "cliff",
-"q": 2
-},
-"H4": {
-"t": "road",
-"q": 1
-},
-"H5": {
-"t": "cliff",
-"q": 2
-},
-"H6": {
-"t": "cliff",
-"q": 3
-},
-"H7": {
-"t": "boulder",
-"q": 4
-},
-"H8": {
-"t": "woods",
-"q": 3
-},
-"H9": {
-"t": "clear",
-"q": 2
-},
-"I1": {
-"t": "woods",
-"q": 4
-},
-"I2": {
-"t": "boulder",
-"q": 4
-},
-"I3": {
-"t": "cliff",
-"q": 3
-},
-"I4": {
-"t": "cliff",
-"q": 2
-},
-"I5": {
-"t": "road",
-"q": 1
-},
-"I6": {
-"t": "cliff",
-"q": 2
-},
-"I7": {
-"t": "cliff",
-"q": 3
-},
-"I8": {
-"t": "boulder",
-"q": 4
-},
-"I9": {
-"t": "clear",
-"q": 3
-},
-"I10": {
-"t": "brush",
-"q": 2
-},
-"J1": {
-"t": "woods",
-"q": 4
-},
-"J2": {
-"t": "boulder",
-"q": 4
-},
-"J3": {
-"t": "cliff",
-"q": 3
-},
-"J4": {
-"t": "cliff",
-"q": 2
-},
-"J5": {
-"t": "road",
-"q": 1
-},
-"J6": {
-"t": "cliff",
-"q": 2
-},
-"J7": {
-"t": "cliff",
-"q": 3
-},
-"J8": {
-"t": "boulder",
-"q": 4
-},
-"J9": {
-"t": "brush",
-"q": 3
-},
-"K1": {
-"t": "woods",
-"q": 4
-},
-"K2": {
-"t": "woods",
-"q": 4
-},
-"K3": {
-"t": "boulder",
-"q": 4
-},
-"K4": {
-"t": "cliff",
-"q": 3
-},
-"K5": {
-"t": "cliff",
-"q": 2
-},
-"K6": {
-"t": "road",
-"q": 1
-},
-"K7": {
-"t": "cliff",
-"q": 2
-},
-"K8": {
-"t": "cliff",
-"q": 3
-},
-"K9": {
-"t": "boulder",
-"q": 4
-},
-"K10": {
-"t": "clear",
-"q": 3
-},
-"L1": {
-"t": "woods",
-"q": 4
-},
-"L2": {
-"t": "woods",
-"q": 4
-},
-"L3": {
-"t": "boulder",
-"q": 4
-},
-"L4": {
-"t": "cliff",
-"q": 3
-},
-"L5": {
-"t": "cliff",
-"q": 2
-},
-"L6": {
-"t": "road",
-"q": 2
-},
-"L7": {
-"t": "clear",
-"q": 2
-},
-"L8": {
-"t": "brush",
-"q": 3
-},
-"L9": {
-"t": "brush",
-"q": 3
-},
-"M1": {
-"t": "woods",
-"q": 4
-},
-"M2": {
-"t": "woods",
-"q": 3
-},
-"M3": {
-"t": "brush",
-"q": 3
-},
-"M4": {
-"t": "brush",
-"q": 3
-},
-"M5": {
-"t": "cliff",
-"q": 2
-},
-"M6": {
-"t": "clear",
-"q": 2
-},
-"M7": {
-"t": "road",
-"q": 2
-},
-"M8": {
-"t": "woods",
-"q": 2
-},
-"M9": {
-"t": "woods",
-"q": 2
-},
-"M10": {
-"t": "brush",
-"q": 2
-},
-"N1": {
-"t": "woods",
-"q": 4
-},
-"N2": {
-"t": "woods",
-"q": 4
-},
-"N3": {
-"t": "brush",
-"q": 1
-},
-"N4": {
-"t": "road",
-"q": 1
-},
-"N5": {
-"t": "road",
-"q": 2
-},
-"N6": {
-"t": "road",
-"q": 2
-},
-"N7": {
-"t": "stream",
-"q": 2
-},
-"N8": {
-"t": "stream",
-"q": 2
-},
-"N9": {
-"t": "stream",
-"q": 2
-},
-"O1": {
-"t": "stream",
-"q": 3
-},
-"O2": {
-"t": "stream",
-"q": 3
-},
-"O3": {
-"t": "stream",
-"q": 1
-},
-"O4": {
-"t": "stream",
-"q": 1
-},
-"O5": {
-"t": "stream",
-"q": 1
-},
-"O6": {
-"t": "stream",
-"q": 2
-},
-"O7": {
-"t": "stream",
-"q": 2
-},
-"O8": {
-"t": "clear",
-"q": 2
-},
-"O9": {
-"t": "clear",
-"q": 2
-},
-"O10": {
-"t": "clear",
-"q": 2
-},
-"P1": {
-"t": "woods",
-"q": 4
-},
-"P2": {
-"t": "brush",
-"q": 2
-},
-"P3": {
-"t": "road",
-"q": 1
-},
-"P4": {
-"t": "clear",
-"q": 2
-},
-"P5": {
-"t": "brush",
-"q": 2
-},
-"P6": {
-"t": "boulder",
-"q": 2
-},
-"P7": {
-"t": "boulder",
-"q": 2
-},
-"P8": {
-"t": "cliff",
-"q": 3
-},
-"P9": {
-"t": "cliff",
-"q": 3
-},
-"Q1": {
-"t": "woods",
-"q": 4
-},
-"Q2": {
-"t": "clear",
-"q": 1
-},
-"Q3": {
-"t": "road",
-"q": 1
-},
-"Q4": {
-"t": "crater",
-"q": 1
-},
-"Q5": {
-"t": "brush",
-"q": 1
-},
-"Q6": {
-"t": "brush",
-"q": 2
-},
-"Q7": {
-"t": "boulder",
-"q": 2
-},
-"Q8": {
-"t": "cliff",
-"q": 3
-},
-"Q9": {
-"t": "boulder",
-"q": 4
-},
-"Q10": {
-"t": "cliff",
-"q": 3
-},
-"R1": {
-"t": "woods",
-"q": 4
-},
-"R2": {
-"t": "clear",
-"q": 1
-},
-"R3": {
-"t": "road",
-"q": 1
-},
-"R4": {
-"t": "crater",
-"q": 1
-},
-"R5": {
-"t": "brush",
-"q": 1
-},
-"R6": {
-"t": "boulder",
-"q": 2
-},
-"R7": {
-"t": "cliff",
-"q": 3
-},
-"R8": {
-"t": "boulder",
-"q": 4
-},
-"R9": {
-"t": "boulder",
-"q": 4
-},
-"S1": {
-"t": "woods",
-"q": 4
-},
-"S2": {
-"t": "woods",
-"q": 4
-},
-"S3": {
-"t": "clear",
-"q": 1
-},
-"S4": {
-"t": "road",
-"q": 1
-},
-"S5": {
-"t": "crater",
-"q": 1
-},
-"S6": {
-"t": "brush",
-"q": 1
-},
-"S7": {
-"t": "boulder",
-"q": 2
-},
-"S8": {
-"t": "cliff",
-"q": 3
-},
-"S9": {
-"t": "boulder",
-"q": 4
-},
-"S10": {
-"t": "boulder",
-"q": 4
-},
-"T1": {
-"t": "boulder",
-"q": 4
-},
-"T2": {
-"t": "woods",
-"q": 3
-},
-"T3": {
-"t": "clear",
-"q": 2
-},
-"T4": {
-"t": "road",
-"q": 2
-},
-"T5": {
-"t": "clear",
-"q": 2
-},
-"T6": {
-"t": "brush",
-"q": 2
-},
-"T7": {
-"t": "boulder",
-"q": 2
-},
-"T8": {
-"t": "clear",
-"q": 3
-},
-"T9": {
-"t": "clear",
-"q": 3
-},
-"U1": {
-"t": "boulder",
-"q": 4
-},
-"U2": {
-"t": "woods",
-"q": 4
-},
-"U3": {
-"t": "brush",
-"q": 3
-},
-"U4": {
-"t": "clear",
-"q": 2
-},
-"U5": {
-"t": "road",
-"q": 2
-},
-"U6": {
-"t": "clear",
-"q": 1
-},
-"U7": {
-"t": "clear",
-"q": 3
-},
-"U8": {
-"t": "clear",
-"q": 3
-},
-"U9": {
-"t": "crater",
-"q": 2
-},
-"U10": {
-"t": "clear",
-"q": 2
-},
-"V1": {
-"t": "woods",
-"q": 4
-},
-"V2": {
-"t": "woods",
-"q": 4
-},
-"V3": {
-"t": "boulder",
-"q": 3
-},
-"V4": {
-"t": "clear",
-"q": 2
-},
-"V5": {
-"t": "road",
-"q": 2
-},
-"V6": {
-"t": "boulder",
-"q": 2
-},
-"V7": {
-"t": "woods",
-"q": 3
-},
-"V8": {
-"t": "clear",
-"q": 3
-},
-"V9": {
-"t": "boulder",
-"q": 2
-},
-"W1": {
-"t": "brush",
-"q": 3
-},
-"W2": {
-"t": "crater",
-"q": 3
-},
-"W3": {
-"t": "clear",
-"q": 3
-},
-"W4": {
-"t": "clear",
-"q": 2
-},
-"W5": {
-"t": "road",
-"q": 2
-},
-"W6": {
-"t": "road",
-"q": 2
-},
-"W7": {
-"t": "cliff",
-"q": 2
-},
-"W8": {
-"t": "woods",
-"q": 3
-},
-"W9": {
-"t": "cliff",
-"q": 2
-},
-"W10": {
-"t": "road",
-"q": 1
-},
-"X1": {
-"t": "clear",
-"q": 2
-},
-"X2": {
-"t": "clear",
-"q": 2
-},
-"X3": {
-"t": "crater",
-"q": 3
-},
-"X4": {
-"t": "clear",
-"q": 2
-},
-"X5": {
-"t": "clear",
-"q": 2
-},
-"X6": {
-"t": "boulder",
-"q": 2
-},
-"X7": {
-"t": "woods",
-"q": 3
-},
-"X8": {
-"t": "clear",
-"q": 3
-},
-"X9": {
-"t": "boulder",
-"q": 2
-},
-"Y1": {
-"t": "crater",
-"q": 3
-},
-"Y2": {
-"t": "brush",
-"q": 2
-},
-"Y3": {
-"t": "clear",
-"q": 2
-},
-"Y4": {
-"t": "clear",
-"q": 3
-},
-"Y5": {
-"t": "brush",
-"q": 3
-},
-"Y6": {
-"t": "woods",
-"q": 3
-},
-"Y7": {
-"t": "woods",
-"q": 3
-},
-"Y8": {
-"t": "boulder",
-"q": 4
-},
-"Y9": {
-"t": "brush",
-"q": 3
-},
-"Y10": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "A11": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "A12": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "A13": {
-"t": "crater",
-"q": 3
+"q": 3,
+"t": "crater"
 },
 "A14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A15": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "A16": {
-"t": "boulder",
-"q": 2
+"q": 2,
+"t": "boulder"
 },
 "A17": {
-"t": "cliff",
-"q": 3
+"q": 3,
+"t": "cliff"
 },
 "A18": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
 },
 "A19": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
+},
+"A2": {
+"q": 4,
+"t": "brush"
+},
+"A3": {
+"q": 3,
+"t": "woods"
+},
+"A4": {
+"q": 3,
+"t": "woods"
+},
+"A5": {
+"q": 3,
+"t": "woods"
+},
+"A6": {
+"q": 2,
+"t": "woods"
+},
+"A7": {
+"q": 2,
+"t": "brush"
+},
+"A8": {
+"q": 2,
+"t": "road"
+},
+"A9": {
+"q": 2,
+"t": "brush"
+},
+"B1": {
+"q": 4,
+"t": "woods"
 },
 "B10": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "B11": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "B12": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "B13": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "B14": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "B15": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "B16": {
-"t": "boulder",
-"q": 2
+"q": 2,
+"t": "boulder"
 },
 "B17": {
-"t": "cliff",
-"q": 3
+"q": 3,
+"t": "cliff"
 },
 "B18": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
 },
 "B19": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
+},
+"B2": {
+"q": 3,
+"t": "woods"
+},
+"B3": {
+"q": 3,
+"t": "woods"
+},
+"B4": {
+"q": 3,
+"t": "woods"
+},
+"B5": {
+"q": 2,
+"t": "woods"
+},
+"B6": {
+"q": 2,
+"t": "brush"
+},
+"B7": {
+"q": 2,
+"t": "road"
+},
+"B8": {
+"q": 2,
+"t": "brush"
+},
+"B9": {
+"q": 2,
+"t": "clear"
+},
+"C1": {
+"q": 4,
+"t": "woods"
+},
+"C10": {
+"q": 2,
+"t": "cliff"
 },
 "C11": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "C12": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "C13": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "C14": {
-"t": "crater",
-"q": 3
+"q": 3,
+"t": "crater"
 },
 "C15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "C16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "C17": {
-"t": "boulder",
-"q": 2
+"q": 2,
+"t": "boulder"
 },
 "C18": {
-"t": "cliff",
-"q": 3
+"q": 3,
+"t": "cliff"
 },
 "C19": {
-"t": "clear",
-"q": 3
+"q": 4,
+"t": "clear"
+},
+"C2": {
+"q": 4,
+"t": "woods"
+},
+"C3": {
+"q": 3,
+"t": "woods"
+},
+"C4": {
+"q": 3,
+"t": "woods"
+},
+"C5": {
+"q": 2,
+"t": "woods"
+},
+"C6": {
+"q": 2,
+"t": "brush"
+},
+"C7": {
+"q": 2,
+"t": "road"
+},
+"C8": {
+"q": 2,
+"t": "brush"
+},
+"C9": {
+"q": 2,
+"t": "cliff"
+},
+"D1": {
+"q": 4,
+"t": "woods"
 },
 "D10": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "D11": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "D12": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
 },
 "D13": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "D14": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "D15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "D16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "D17": {
-"t": "boulder",
-"q": 2
+"q": 2,
+"t": "boulder"
 },
 "D18": {
-"t": "cliff",
-"q": 3
+"q": 3,
+"t": "cliff"
 },
 "D19": {
-"t": "clear",
-"q": 3
+"q": 4,
+"t": "clear"
+},
+"D2": {
+"q": 3,
+"t": "woods"
+},
+"D3": {
+"q": 3,
+"t": "woods"
+},
+"D4": {
+"q": 2,
+"t": "woods"
+},
+"D5": {
+"q": 2,
+"t": "brush"
+},
+"D6": {
+"q": 2,
+"t": "road"
+},
+"D7": {
+"q": 2,
+"t": "brush"
+},
+"D8": {
+"q": 2,
+"t": "cliff"
+},
+"D9": {
+"q": 3,
+"t": "clear"
+},
+"E1": {
+"q": 3,
+"t": "woods"
+},
+"E10": {
+"q": 3,
+"t": "woods"
 },
 "E11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E12": {
-"t": "crater",
-"q": 3
+"q": 3,
+"t": "crater"
 },
 "E13": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "E14": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "E15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "E17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "E18": {
-"t": "boulder",
-"q": 2
+"q": 2,
+"t": "boulder"
 },
 "E19": {
-"t": "cliff",
-"q": 3
+"q": 3,
+"t": "cliff"
+},
+"E2": {
+"q": 3,
+"t": "woods"
+},
+"E3": {
+"q": 2,
+"t": "crater"
+},
+"E4": {
+"q": 2,
+"t": "woods"
+},
+"E5": {
+"q": 2,
+"t": "brush"
+},
+"E6": {
+"q": 2,
+"t": "clear"
+},
+"E7": {
+"q": 2,
+"t": "road"
+},
+"E8": {
+"q": 2,
+"t": "brush"
+},
+"E9": {
+"q": 3,
+"t": "woods"
+},
+"F1": {
+"q": 3,
+"t": "woods"
 },
 "F10": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "F11": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "F12": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "F13": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "F14": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "F15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "F16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "F17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "F18": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "F19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"F2": {
+"q": 2,
+"t": "brush"
+},
+"F3": {
+"q": 2,
+"t": "road"
+},
+"F4": {
+"q": 2,
+"t": "road"
+},
+"F5": {
+"q": 2,
+"t": "road"
+},
+"F6": {
+"q": 3,
+"t": "road"
+},
+"F7": {
+"q": 3,
+"t": "clear"
+},
+"F8": {
+"q": 3,
+"t": "woods"
+},
+"F9": {
+"q": 2,
+"t": "clear"
+},
+"G1": {
+"q": 3,
+"t": "woods"
+},
+"G10": {
+"q": 1,
+"t": "clear"
 },
 "G11": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "G12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "G13": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "G14": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "G15": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "G16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "G17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "G18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "G19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"G2": {
+"q": 3,
+"t": "woods"
+},
+"G3": {
+"q": 2,
+"t": "crater"
+},
+"G4": {
+"q": 2,
+"t": "road"
+},
+"G5": {
+"q": 2,
+"t": "cliff"
+},
+"G6": {
+"q": 3,
+"t": "clear"
+},
+"G7": {
+"q": 4,
+"t": "boulder"
+},
+"G8": {
+"q": 3,
+"t": "woods"
+},
+"G9": {
+"q": 2,
+"t": "brush"
+},
+"H1": {
+"q": 4,
+"t": "boulder"
 },
 "H10": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "H11": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "H12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "H13": {
-"t": "crater",
-"q": 3
+"q": 3,
+"t": "crater"
 },
 "H14": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "H15": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "H16": {
-"t": "crater",
-"q": 3
+"q": 3,
+"t": "crater"
 },
 "H17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "H18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "H19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"H2": {
+"q": 3,
+"t": "cliff"
+},
+"H3": {
+"q": 2,
+"t": "cliff"
+},
+"H4": {
+"q": 1,
+"t": "road"
+},
+"H5": {
+"q": 2,
+"t": "cliff"
+},
+"H6": {
+"q": 3,
+"t": "cliff"
+},
+"H7": {
+"q": 4,
+"t": "boulder"
+},
+"H8": {
+"q": 3,
+"t": "woods"
+},
+"H9": {
+"q": 2,
+"t": "clear"
+},
+"I1": {
+"q": 4,
+"t": "woods"
+},
+"I10": {
+"q": 2,
+"t": "brush"
 },
 "I11": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "I12": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "I13": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "I14": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "I15": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "I16": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "I17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "I18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "I19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"I2": {
+"q": 4,
+"t": "boulder"
+},
+"I3": {
+"q": 3,
+"t": "cliff"
+},
+"I4": {
+"q": 2,
+"t": "cliff"
+},
+"I5": {
+"q": 1,
+"t": "road"
+},
+"I6": {
+"q": 2,
+"t": "cliff"
+},
+"I7": {
+"q": 3,
+"t": "cliff"
+},
+"I8": {
+"q": 4,
+"t": "boulder"
+},
+"I9": {
+"q": 3,
+"t": "clear"
+},
+"J1": {
+"q": 4,
+"t": "woods"
 },
 "J10": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "J11": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "J12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "J13": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "J14": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "J15": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "J16": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "J17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "J18": {
-"t": "crater",
-"q": 1
+"q": 1,
+"t": "crater"
 },
 "J19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"J2": {
+"q": 4,
+"t": "boulder"
+},
+"J3": {
+"q": 3,
+"t": "cliff"
+},
+"J4": {
+"q": 2,
+"t": "cliff"
+},
+"J5": {
+"q": 1,
+"t": "road"
+},
+"J6": {
+"q": 2,
+"t": "cliff"
+},
+"J7": {
+"q": 3,
+"t": "cliff"
+},
+"J8": {
+"q": 4,
+"t": "boulder"
+},
+"J9": {
+"q": 3,
+"t": "brush"
+},
+"K1": {
+"q": 4,
+"t": "woods"
+},
+"K10": {
+"q": 3,
+"t": "clear"
 },
 "K11": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "K12": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "K13": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "K14": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "K15": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "K16": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "K17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "K18": {
-"t": "crater",
-"q": 1
+"q": 1,
+"t": "crater"
 },
 "K19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"K2": {
+"q": 4,
+"t": "woods"
+},
+"K3": {
+"q": 4,
+"t": "boulder"
+},
+"K4": {
+"q": 3,
+"t": "cliff"
+},
+"K5": {
+"q": 2,
+"t": "cliff"
+},
+"K6": {
+"q": 1,
+"t": "road"
+},
+"K7": {
+"q": 2,
+"t": "cliff"
+},
+"K8": {
+"q": 3,
+"t": "cliff"
+},
+"K9": {
+"q": 4,
+"t": "boulder"
+},
+"L1": {
+"q": 4,
+"t": "woods"
 },
 "L10": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "L11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "L12": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "L13": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "L14": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "L15": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "L16": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "L17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "L18": {
-"t": "crater",
-"q": 1
+"q": 1,
+"t": "crater"
 },
 "L19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"L2": {
+"q": 4,
+"t": "woods"
+},
+"L3": {
+"q": 4,
+"t": "boulder"
+},
+"L4": {
+"q": 3,
+"t": "cliff"
+},
+"L5": {
+"q": 2,
+"t": "cliff"
+},
+"L6": {
+"q": 2,
+"t": "road"
+},
+"L7": {
+"q": 2,
+"t": "clear"
+},
+"L8": {
+"q": 3,
+"t": "brush"
+},
+"L9": {
+"q": 3,
+"t": "brush"
+},
+"M1": {
+"q": 3,
+"t": "woods"
+},
+"M10": {
+"q": 2,
+"t": "brush"
 },
 "M11": {
-"t": "crater",
-"q": 1
+"q": 1,
+"t": "crater"
 },
 "M12": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "M13": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "M14": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "M15": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "M16": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "M17": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "M18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "M19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"M2": {
+"q": 3,
+"t": "woods"
+},
+"M3": {
+"q": 3,
+"t": "brush"
+},
+"M4": {
+"q": 3,
+"t": "brush"
+},
+"M5": {
+"q": 2,
+"t": "cliff"
+},
+"M6": {
+"q": 2,
+"t": "clear"
+},
+"M7": {
+"q": 2,
+"t": "road"
+},
+"M8": {
+"q": 2,
+"t": "woods"
+},
+"M9": {
+"q": 2,
+"t": "woods"
+},
+"N1": {
+"q": 3,
+"t": "woods"
 },
 "N10": {
-"t": "stream",
-"q": 2
+"q": 2,
+"t": "stream"
 },
 "N11": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "N12": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "N13": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "N14": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "N15": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "N16": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "N17": {
-"t": "boulder",
-"q": 1
+"q": 1,
+"t": "boulder"
 },
 "N18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "N19": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
+},
+"N2": {
+"q": 3,
+"t": "woods"
+},
+"N3": {
+"q": 1,
+"t": "brush"
+},
+"N4": {
+"q": 1,
+"t": "road"
+},
+"N5": {
+"q": 2,
+"t": "road"
+},
+"N6": {
+"q": 2,
+"t": "road"
+},
+"N7": {
+"q": 2,
+"t": "stream"
+},
+"N8": {
+"q": 2,
+"t": "stream"
+},
+"N9": {
+"q": 2,
+"t": "stream"
+},
+"O1": {
+"q": 3,
+"t": "stream"
+},
+"O10": {
+"q": 2,
+"t": "clear"
 },
 "O11": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "O12": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "O13": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "O14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "O15": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "O16": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "O17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "O18": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "O19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"O2": {
+"q": 3,
+"t": "stream"
+},
+"O3": {
+"q": 1,
+"t": "stream"
+},
+"O4": {
+"q": 1,
+"t": "stream"
+},
+"O5": {
+"q": 1,
+"t": "stream"
+},
+"O6": {
+"q": 2,
+"t": "stream"
+},
+"O7": {
+"q": 2,
+"t": "stream"
+},
+"O8": {
+"q": 2,
+"t": "clear"
+},
+"O9": {
+"q": 2,
+"t": "clear"
+},
+"P1": {
+"q": 3,
+"t": "woods"
 },
 "P10": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "P11": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "P12": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "P13": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "P14": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "P15": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "P16": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "P17": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "P18": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "P19": {
-"t": "clear",
-"q": 3
+"q": 4,
+"t": "clear"
+},
+"P2": {
+"q": 2,
+"t": "brush"
+},
+"P3": {
+"q": 1,
+"t": "road"
+},
+"P4": {
+"q": 2,
+"t": "clear"
+},
+"P5": {
+"q": 2,
+"t": "brush"
+},
+"P6": {
+"q": 2,
+"t": "boulder"
+},
+"P7": {
+"q": 2,
+"t": "boulder"
+},
+"P8": {
+"q": 3,
+"t": "cliff"
+},
+"P9": {
+"q": 3,
+"t": "cliff"
+},
+"Q1": {
+"q": 3,
+"t": "woods"
+},
+"Q10": {
+"q": 3,
+"t": "cliff"
 },
 "Q11": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "Q12": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "Q13": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "Q14": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "Q15": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "Q16": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "Q17": {
-"t": "crater",
-"q": 3
+"q": 3,
+"t": "crater"
 },
 "Q18": {
-"t": "boulder",
-"q": 4
+"q": 4,
+"t": "boulder"
 },
 "Q19": {
-"t": "boulder",
-"q": 4
+"q": 4,
+"t": "boulder"
+},
+"Q2": {
+"q": 1,
+"t": "clear"
+},
+"Q3": {
+"q": 1,
+"t": "road"
+},
+"Q4": {
+"q": 1,
+"t": "crater"
+},
+"Q5": {
+"q": 1,
+"t": "brush"
+},
+"Q6": {
+"q": 2,
+"t": "brush"
+},
+"Q7": {
+"q": 2,
+"t": "boulder"
+},
+"Q8": {
+"q": 3,
+"t": "cliff"
+},
+"Q9": {
+"q": 4,
+"t": "boulder"
+},
+"R1": {
+"q": 3,
+"t": "woods"
 },
 "R10": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "R11": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "R12": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "R13": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "R14": {
-"t": "cliff",
-"q": 2
+"q": 2,
+"t": "cliff"
 },
 "R15": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "R16": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "R17": {
-"t": "boulder",
-"q": 4
+"q": 4,
+"t": "boulder"
 },
 "R18": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
 },
 "R19": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
+},
+"R2": {
+"q": 1,
+"t": "clear"
+},
+"R3": {
+"q": 1,
+"t": "road"
+},
+"R4": {
+"q": 1,
+"t": "crater"
+},
+"R5": {
+"q": 1,
+"t": "brush"
+},
+"R6": {
+"q": 2,
+"t": "boulder"
+},
+"R7": {
+"q": 3,
+"t": "cliff"
+},
+"R8": {
+"q": 4,
+"t": "boulder"
+},
+"R9": {
+"q": 4,
+"t": "boulder"
+},
+"S1": {
+"q": 4,
+"t": "woods"
+},
+"S10": {
+"q": 4,
+"t": "boulder"
 },
 "S11": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "S12": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "S13": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "S14": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "S15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "S16": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "S17": {
-"t": "road",
-"q": 4
+"q": 4,
+"t": "road"
 },
 "S18": {
-"t": "boulder",
-"q": 4
+"q": 4,
+"t": "boulder"
 },
 "S19": {
-"t": "boulder",
-"q": 4
+"q": 4,
+"t": "boulder"
+},
+"S2": {
+"q": 3,
+"t": "woods"
+},
+"S3": {
+"q": 1,
+"t": "clear"
+},
+"S4": {
+"q": 1,
+"t": "road"
+},
+"S5": {
+"q": 1,
+"t": "crater"
+},
+"S6": {
+"q": 1,
+"t": "brush"
+},
+"S7": {
+"q": 2,
+"t": "boulder"
+},
+"S8": {
+"q": 3,
+"t": "cliff"
+},
+"S9": {
+"q": 4,
+"t": "boulder"
+},
+"T1": {
+"q": 4,
+"t": "boulder"
 },
 "T10": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "T11": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "T12": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "T13": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "T14": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "T15": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "T16": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "T17": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
 },
 "T18": {
-"t": "road",
-"q": 4
+"q": 4,
+"t": "road"
 },
 "T19": {
-"t": "brush",
-"q": 2
+"q": 4,
+"t": "brush"
+},
+"T2": {
+"q": 3,
+"t": "woods"
+},
+"T3": {
+"q": 2,
+"t": "clear"
+},
+"T4": {
+"q": 2,
+"t": "road"
+},
+"T5": {
+"q": 2,
+"t": "clear"
+},
+"T6": {
+"q": 2,
+"t": "brush"
+},
+"T7": {
+"q": 2,
+"t": "boulder"
+},
+"T8": {
+"q": 3,
+"t": "clear"
+},
+"T9": {
+"q": 3,
+"t": "clear"
+},
+"U1": {
+"q": 4,
+"t": "boulder"
+},
+"U10": {
+"q": 2,
+"t": "clear"
 },
 "U11": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "U12": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "U13": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "U14": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "U15": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "U16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "U17": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "U18": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "U19": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
+},
+"U2": {
+"q": 4,
+"t": "woods"
+},
+"U3": {
+"q": 3,
+"t": "brush"
+},
+"U4": {
+"q": 2,
+"t": "clear"
+},
+"U5": {
+"q": 2,
+"t": "road"
+},
+"U6": {
+"q": 1,
+"t": "clear"
+},
+"U7": {
+"q": 3,
+"t": "clear"
+},
+"U8": {
+"q": 3,
+"t": "clear"
+},
+"U9": {
+"q": 2,
+"t": "crater"
+},
+"V1": {
+"q": 4,
+"t": "woods"
 },
 "V10": {
-"t": "crater",
-"q": 1
+"q": 1,
+"t": "crater"
 },
 "V11": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "V12": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "V13": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "V14": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "V15": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "V16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "V17": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "V18": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "V19": {
-"t": "road",
-"q": 3
+"q": 4,
+"t": "road"
+},
+"V2": {
+"q": 4,
+"t": "woods"
+},
+"V3": {
+"q": 3,
+"t": "boulder"
+},
+"V4": {
+"q": 2,
+"t": "clear"
+},
+"V5": {
+"q": 2,
+"t": "road"
+},
+"V6": {
+"q": 2,
+"t": "boulder"
+},
+"V7": {
+"q": 3,
+"t": "woods"
+},
+"V8": {
+"q": 3,
+"t": "clear"
+},
+"V9": {
+"q": 2,
+"t": "boulder"
+},
+"W1": {
+"q": 3,
+"t": "brush"
+},
+"W10": {
+"q": 1,
+"t": "road"
 },
 "W11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "W12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "W13": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "W14": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "W15": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "W16": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "W17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "W18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "W19": {
-"t": "woods",
-"q": 3
+"q": 3,
+"t": "woods"
+},
+"W2": {
+"q": 3,
+"t": "crater"
+},
+"W3": {
+"q": 3,
+"t": "clear"
+},
+"W4": {
+"q": 2,
+"t": "clear"
+},
+"W5": {
+"q": 2,
+"t": "road"
+},
+"W6": {
+"q": 2,
+"t": "road"
+},
+"W7": {
+"q": 2,
+"t": "cliff"
+},
+"W8": {
+"q": 3,
+"t": "woods"
+},
+"W9": {
+"q": 2,
+"t": "cliff"
+},
+"X1": {
+"q": 2,
+"t": "clear"
 },
 "X10": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "X11": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "X12": {
-"t": "road",
-"q": 3
+"q": 3,
+"t": "road"
 },
 "X13": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "X14": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "X15": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "X16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "X17": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "X18": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "X19": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
+},
+"X2": {
+"q": 2,
+"t": "clear"
+},
+"X3": {
+"q": 3,
+"t": "crater"
+},
+"X4": {
+"q": 2,
+"t": "clear"
+},
+"X5": {
+"q": 2,
+"t": "clear"
+},
+"X6": {
+"q": 2,
+"t": "boulder"
+},
+"X7": {
+"q": 3,
+"t": "woods"
+},
+"X8": {
+"q": 3,
+"t": "clear"
+},
+"X9": {
+"q": 2,
+"t": "boulder"
+},
+"Y1": {
+"q": 3,
+"t": "crater"
+},
+"Y10": {
+"q": 2,
+"t": "brush"
 },
 "Y11": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "Y12": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "Y13": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "Y14": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "Y15": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "Y16": {
-"t": "crater",
-"q": 2
+"q": 2,
+"t": "crater"
 },
 "Y17": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "Y18": {
-"t": "clear",
-"q": 4
+"q": 4,
+"t": "clear"
 },
 "Y19": {
-"t": "clear",
-"q": 3
+"q": 4,
+"t": "clear"
+},
+"Y2": {
+"q": 2,
+"t": "brush"
+},
+"Y3": {
+"q": 2,
+"t": "clear"
+},
+"Y4": {
+"q": 3,
+"t": "clear"
+},
+"Y5": {
+"q": 3,
+"t": "brush"
+},
+"Y6": {
+"q": 3,
+"t": "woods"
+},
+"Y7": {
+"q": 3,
+"t": "woods"
+},
+"Y8": {
+"q": 4,
+"t": "boulder"
+},
+"Y9": {
+"q": 3,
+"t": "brush"
 }
 },
-"lati": {},
-"alture_obiettivo": [],
-"note": "Mappa F con mezza mappa G (Silver Star)",
 "gallerie": [
 {
-"nome": "Galleria stradale",
 "esagoni": [
 "W7",
 "W8",
@@ -1921,7 +1917,11 @@
 20,
 22,
 23
-]
+],
+"nome": "Galleria stradale"
 }
-]
+],
+"lati": {},
+"mappa": "FG",
+"note": "Mappa F con mezza mappa G (Silver Star)"
 }

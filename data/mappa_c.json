@@ -1,1972 +1,1972 @@
 {
-"mappa": "C",
+"alture_obiettivo": [],
 "esagoni": {
 "A1": {
-"t": "woods",
-"q": 2
-},
-"A2": {
-"t": "clear",
-"q": 2
-},
-"A3": {
-"t": "road",
-"q": 1
-},
-"A4": {
-"t": "woods",
-"q": 1
-},
-"A5": {
-"t": "clear",
-"q": 1
-},
-"A6": {
-"t": "clear",
-"q": 1
-},
-"A7": {
-"t": "clear",
-"q": 1
-},
-"A8": {
-"t": "clear",
-"q": 2
-},
-"A9": {
-"t": "clear",
-"q": 1
+"q": 2,
+"t": "woods"
 },
 "A10": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "A11": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "A12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A13": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A17": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "A18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "A19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"A2": {
+"q": 2,
+"t": "clear"
+},
+"A3": {
+"q": 1,
+"t": "road"
+},
+"A4": {
+"q": 1,
+"t": "woods"
+},
+"A5": {
+"q": 1,
+"t": "clear"
+},
+"A6": {
+"q": 1,
+"t": "clear"
+},
+"A7": {
+"q": 1,
+"t": "clear"
+},
+"A8": {
+"q": 2,
+"t": "clear"
+},
+"A9": {
+"q": 1,
+"t": "clear"
 },
 "B1": {
-"t": "woods",
-"q": 3
-},
-"B2": {
-"t": "clear",
-"q": 2
-},
-"B3": {
-"t": "road",
-"q": 1
-},
-"B4": {
-"t": "road",
-"q": 1
-},
-"B5": {
-"t": "road",
-"q": 1
-},
-"B6": {
-"t": "road",
-"q": 1
-},
-"B7": {
-"t": "road",
-"q": 2
-},
-"B8": {
-"t": "clear",
-"q": 2
-},
-"B9": {
-"t": "clear",
-"q": 2
+"q": 3,
+"t": "woods"
 },
 "B10": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "B11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "B12": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "B13": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "B14": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "B15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "B16": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "B17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "B18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "B19": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
+},
+"B2": {
+"q": 2,
+"t": "clear"
+},
+"B3": {
+"q": 1,
+"t": "road"
+},
+"B4": {
+"q": 1,
+"t": "road"
+},
+"B5": {
+"q": 1,
+"t": "road"
+},
+"B6": {
+"q": 1,
+"t": "road"
+},
+"B7": {
+"q": 2,
+"t": "road"
+},
+"B8": {
+"q": 2,
+"t": "clear"
+},
+"B9": {
+"q": 2,
+"t": "clear"
 },
 "C1": {
-"t": "brush",
-"q": 3
-},
-"C2": {
-"t": "clear",
-"q": 3
-},
-"C3": {
-"t": "clear",
-"q": 2
-},
-"C4": {
-"t": "road",
-"q": 1
-},
-"C5": {
-"t": "woods",
-"q": 1
-},
-"C6": {
-"t": "clear",
-"q": 1
-},
-"C7": {
-"t": "wood_building",
-"q": 2
-},
-"C8": {
-"t": "woods",
-"q": 2
-},
-"C9": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "C10": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "C11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "C12": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "C13": {
-"t": "woods",
-"q": 4
+"q": 4,
+"t": "woods"
 },
 "C14": {
-"t": "woods",
-"q": 3
+"q": 3,
+"t": "woods"
 },
 "C15": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "C16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "C17": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "C18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "C19": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
+},
+"C2": {
+"q": 3,
+"t": "clear"
+},
+"C3": {
+"q": 2,
+"t": "clear"
+},
+"C4": {
+"q": 1,
+"t": "road"
+},
+"C5": {
+"q": 1,
+"t": "woods"
+},
+"C6": {
+"q": 1,
+"t": "clear"
+},
+"C7": {
+"q": 2,
+"t": "wood_building"
+},
+"C8": {
+"q": 2,
+"t": "woods"
+},
+"C9": {
+"q": 3,
+"t": "brush"
 },
 "D1": {
-"t": "woods",
-"q": 3
-},
-"D2": {
-"t": "clear",
-"q": 3
-},
-"D3": {
-"t": "clear",
-"q": 2
-},
-"D4": {
-"t": "road",
-"q": 1
-},
-"D5": {
-"t": "clear",
-"q": 1
-},
-"D6": {
-"t": "wood_building",
-"q": 2
-},
-"D7": {
-"t": "woods",
-"q": 2
-},
-"D8": {
-"t": "woods",
-"q": 2
-},
-"D9": {
-"t": "woods",
-"q": 2
+"q": 3,
+"t": "woods"
 },
 "D10": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "D11": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "D12": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "D13": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "D14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "D15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "D16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "D17": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "D18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "D19": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
+},
+"D2": {
+"q": 3,
+"t": "clear"
+},
+"D3": {
+"q": 2,
+"t": "clear"
+},
+"D4": {
+"q": 1,
+"t": "road"
+},
+"D5": {
+"q": 1,
+"t": "clear"
+},
+"D6": {
+"q": 2,
+"t": "wood_building"
+},
+"D7": {
+"q": 2,
+"t": "woods"
+},
+"D8": {
+"q": 2,
+"t": "woods"
+},
+"D9": {
+"q": 2,
+"t": "woods"
 },
 "E1": {
-"t": "woods",
-"q": 4
-},
-"E2": {
-"t": "brush",
-"q": 3
-},
-"E3": {
-"t": "clear",
-"q": 3
-},
-"E4": {
-"t": "clear",
-"q": 2
-},
-"E5": {
-"t": "road",
-"q": 1
-},
-"E6": {
-"t": "brush",
-"q": 2
-},
-"E7": {
-"t": "woods",
-"q": 2
-},
-"E8": {
-"t": "woods",
-"q": 2
-},
-"E9": {
-"t": "brush",
-"q": 2
+"q": 4,
+"t": "woods"
 },
 "E10": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "E11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E12": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "E13": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E17": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "E18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "E19": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
+},
+"E2": {
+"q": 3,
+"t": "brush"
+},
+"E3": {
+"q": 3,
+"t": "clear"
+},
+"E4": {
+"q": 2,
+"t": "clear"
+},
+"E5": {
+"q": 1,
+"t": "road"
+},
+"E6": {
+"q": 2,
+"t": "brush"
+},
+"E7": {
+"q": 2,
+"t": "woods"
+},
+"E8": {
+"q": 2,
+"t": "woods"
+},
+"E9": {
+"q": 2,
+"t": "brush"
 },
 "F1": {
-"t": "woods",
-"q": 3
-},
-"F2": {
-"t": "woods",
-"q": 4
-},
-"F3": {
-"t": "clear",
-"q": 4
-},
-"F4": {
-"t": "clear",
-"q": 2
-},
-"F5": {
-"t": "road",
-"q": 1
-},
-"F6": {
-"t": "woods",
-"q": 1
-},
-"F7": {
-"t": "woods",
-"q": 3
-},
-"F8": {
-"t": "woods",
-"q": 2
-},
-"F9": {
-"t": "woods",
-"q": 1
+"q": 3,
+"t": "woods"
 },
 "F10": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "F11": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "F12": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "F13": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "F14": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "F15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "F16": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "F17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "F18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "F19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"F2": {
+"q": 4,
+"t": "woods"
+},
+"F3": {
+"q": 4,
+"t": "clear"
+},
+"F4": {
+"q": 2,
+"t": "clear"
+},
+"F5": {
+"q": 1,
+"t": "road"
+},
+"F6": {
+"q": 1,
+"t": "woods"
+},
+"F7": {
+"q": 3,
+"t": "woods"
+},
+"F8": {
+"q": 2,
+"t": "woods"
+},
+"F9": {
+"q": 1,
+"t": "woods"
 },
 "G1": {
-"t": "woods",
-"q": 4
-},
-"G2": {
-"t": "woods",
-"q": 4
-},
-"G3": {
-"t": "woods",
-"q": 4
-},
-"G4": {
-"t": "clear",
-"q": 3
-},
-"G5": {
-"t": "clear",
-"q": 2
-},
-"G6": {
-"t": "road",
-"q": 1
-},
-"G7": {
-"t": "woods",
-"q": 1
-},
-"G8": {
-"t": "woods",
-"q": 2
-},
-"G9": {
-"t": "woods",
-"q": 2
+"q": 4,
+"t": "woods"
 },
 "G10": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "G11": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "G12": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "G13": {
-"t": "wood_building",
-"q": 1
+"q": 1,
+"t": "wood_building"
 },
 "G14": {
-"t": "wood_building",
-"q": 1
+"q": 1,
+"t": "wood_building"
 },
 "G15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "G16": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "G17": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "G18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "G19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"G2": {
+"q": 4,
+"t": "woods"
+},
+"G3": {
+"q": 4,
+"t": "woods"
+},
+"G4": {
+"q": 3,
+"t": "clear"
+},
+"G5": {
+"q": 2,
+"t": "clear"
+},
+"G6": {
+"q": 1,
+"t": "road"
+},
+"G7": {
+"q": 1,
+"t": "woods"
+},
+"G8": {
+"q": 2,
+"t": "woods"
+},
+"G9": {
+"q": 2,
+"t": "woods"
 },
 "H1": {
-"t": "vineyard",
-"q": 3
-},
-"H2": {
-"t": "vineyard",
-"q": 3
-},
-"H3": {
-"t": "vineyard",
-"q": 3
-},
-"H4": {
-"t": "vineyard",
-"q": 3
-},
-"H5": {
-"t": "clear",
-"q": 2
-},
-"H6": {
-"t": "road",
-"q": 1
-},
-"H7": {
-"t": "woods",
-"q": 1
-},
-"H8": {
-"t": "woods",
-"q": 1
-},
-"H9": {
-"t": "woods",
-"q": 1
+"q": 3,
+"t": "vineyard"
 },
 "H10": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "H11": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "H12": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "H13": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "H14": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "H15": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "H16": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "H17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "H18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "H19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"H2": {
+"q": 3,
+"t": "vineyard"
+},
+"H3": {
+"q": 3,
+"t": "vineyard"
+},
+"H4": {
+"q": 3,
+"t": "vineyard"
+},
+"H5": {
+"q": 2,
+"t": "clear"
+},
+"H6": {
+"q": 1,
+"t": "road"
+},
+"H7": {
+"q": 1,
+"t": "woods"
+},
+"H8": {
+"q": 1,
+"t": "woods"
+},
+"H9": {
+"q": 1,
+"t": "woods"
 },
 "I1": {
-"t": "vineyard",
-"q": 2
-},
-"I2": {
-"t": "vineyard",
-"q": 2
-},
-"I3": {
-"t": "vineyard",
-"q": 3
-},
-"I4": {
-"t": "vineyard",
-"q": 3
-},
-"I5": {
-"t": "vineyard",
-"q": 2
-},
-"I6": {
-"t": "clear",
-"q": 1
-},
-"I7": {
-"t": "road",
-"q": 1
-},
-"I8": {
-"t": "road",
-"q": 1
-},
-"I9": {
-"t": "road",
-"q": 1
+"q": 2,
+"t": "vineyard"
 },
 "I10": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "I11": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "I12": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "I13": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "I14": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "I15": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "I16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "I17": {
-"t": "wood_building",
-"q": 1
+"q": 1,
+"t": "wood_building"
 },
 "I18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "I19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"I2": {
+"q": 2,
+"t": "vineyard"
+},
+"I3": {
+"q": 3,
+"t": "vineyard"
+},
+"I4": {
+"q": 3,
+"t": "vineyard"
+},
+"I5": {
+"q": 2,
+"t": "vineyard"
+},
+"I6": {
+"q": 1,
+"t": "clear"
+},
+"I7": {
+"q": 1,
+"t": "road"
+},
+"I8": {
+"q": 1,
+"t": "road"
+},
+"I9": {
+"q": 1,
+"t": "road"
 },
 "J1": {
-"t": "water",
-"q": 1
-},
-"J2": {
-"t": "vineyard",
-"q": 2
-},
-"J3": {
-"t": "vineyard",
-"q": 2
-},
-"J4": {
-"t": "vineyard",
-"q": 2
-},
-"J5": {
-"t": "clear",
-"q": 1
-},
-"J6": {
-"t": "clear",
-"q": 1
-},
-"J7": {
-"t": "road",
-"q": 1
-},
-"J8": {
-"t": "wood_building",
-"q": 1
-},
-"J9": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "water"
 },
 "J10": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "J11": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "J12": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "J13": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "J14": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "J15": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "J16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "J17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "J18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "J19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"J2": {
+"q": 2,
+"t": "vineyard"
+},
+"J3": {
+"q": 2,
+"t": "vineyard"
+},
+"J4": {
+"q": 2,
+"t": "vineyard"
+},
+"J5": {
+"q": 1,
+"t": "clear"
+},
+"J6": {
+"q": 1,
+"t": "clear"
+},
+"J7": {
+"q": 1,
+"t": "road"
+},
+"J8": {
+"q": 1,
+"t": "wood_building"
+},
+"J9": {
+"q": 1,
+"t": "road"
 },
 "K1": {
-"t": "water",
-"q": 1
-},
-"K2": {
-"t": "water",
-"q": 1
-},
-"K3": {
-"t": "vineyard",
-"q": 2
-},
-"K4": {
-"t": "vineyard",
-"q": 2
-},
-"K5": {
-"t": "vineyard",
-"q": 2
-},
-"K6": {
-"t": "vineyard",
-"q": 2
-},
-"K7": {
-"t": "clear",
-"q": 2
-},
-"K8": {
-"t": "road",
-"q": 1
-},
-"K9": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "water"
 },
 "K10": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "K11": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "K12": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "K13": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "K14": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "K15": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "K16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "K17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "K18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "K19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"K2": {
+"q": 1,
+"t": "water"
+},
+"K3": {
+"q": 2,
+"t": "vineyard"
+},
+"K4": {
+"q": 2,
+"t": "vineyard"
+},
+"K5": {
+"q": 2,
+"t": "vineyard"
+},
+"K6": {
+"q": 2,
+"t": "vineyard"
+},
+"K7": {
+"q": 2,
+"t": "clear"
+},
+"K8": {
+"q": 1,
+"t": "road"
+},
+"K9": {
+"q": 1,
+"t": "road"
 },
 "L1": {
-"t": "water",
-"q": 1
-},
-"L2": {
-"t": "water",
-"q": 1
-},
-"L3": {
-"t": "water",
-"q": 1
-},
-"L4": {
-"t": "water",
-"q": 1
-},
-"L5": {
-"t": "water",
-"q": 1
-},
-"L6": {
-"t": "vineyard",
-"q": 3
-},
-"L7": {
-"t": "clear",
-"q": 2
-},
-"L8": {
-"t": "road",
-"q": 1
-},
-"L9": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "water"
 },
 "L10": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "L11": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "L12": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "L13": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "L14": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "L15": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "L16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "L17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "L18": {
-"t": "woods",
-"q": 4
+"q": 4,
+"t": "woods"
 },
 "L19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"L2": {
+"q": 1,
+"t": "water"
+},
+"L3": {
+"q": 1,
+"t": "water"
+},
+"L4": {
+"q": 1,
+"t": "water"
+},
+"L5": {
+"q": 1,
+"t": "water"
+},
+"L6": {
+"q": 3,
+"t": "vineyard"
+},
+"L7": {
+"q": 2,
+"t": "clear"
+},
+"L8": {
+"q": 1,
+"t": "road"
+},
+"L9": {
+"q": 1,
+"t": "clear"
 },
 "M1": {
-"t": "water",
-"q": 1
-},
-"M2": {
-"t": "water",
-"q": 1
-},
-"M3": {
-"t": "water",
-"q": 1
-},
-"M4": {
-"t": "water",
-"q": 1
-},
-"M5": {
-"t": "water",
-"q": 1
-},
-"M6": {
-"t": "vineyard",
-"q": 2
-},
-"M7": {
-"t": "vineyard",
-"q": 2
-},
-"M8": {
-"t": "vineyard",
-"q": 2
-},
-"M9": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "water"
 },
 "M10": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "M11": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "M12": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "M13": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "M14": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "M15": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "M16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "M17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "M18": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "M19": {
-"t": "woods",
-"q": 4
+"q": 4,
+"t": "woods"
+},
+"M2": {
+"q": 1,
+"t": "water"
+},
+"M3": {
+"q": 1,
+"t": "water"
+},
+"M4": {
+"q": 1,
+"t": "water"
+},
+"M5": {
+"q": 1,
+"t": "water"
+},
+"M6": {
+"q": 2,
+"t": "vineyard"
+},
+"M7": {
+"q": 2,
+"t": "vineyard"
+},
+"M8": {
+"q": 2,
+"t": "vineyard"
+},
+"M9": {
+"q": 1,
+"t": "road"
 },
 "N1": {
-"t": "vineyard",
-"q": 2
-},
-"N2": {
-"t": "vineyard",
-"q": 2
-},
-"N3": {
-"t": "water",
-"q": 1
-},
-"N4": {
-"t": "water",
-"q": 1
-},
-"N5": {
-"t": "water",
-"q": 1
-},
-"N6": {
-"t": "stream",
-"q": 1
-},
-"N7": {
-"t": "clear",
-"q": 1
-},
-"N8": {
-"t": "clear",
-"q": 2
-},
-"N9": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "N10": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "N11": {
-"t": "woods",
-"q": 3
+"q": 3,
+"t": "woods"
 },
 "N12": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "N13": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "N14": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "N15": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "N16": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "N17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "N18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "N19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"N2": {
+"q": 2,
+"t": "vineyard"
+},
+"N3": {
+"q": 1,
+"t": "water"
+},
+"N4": {
+"q": 1,
+"t": "water"
+},
+"N5": {
+"q": 1,
+"t": "water"
+},
+"N6": {
+"q": 1,
+"t": "stream"
+},
+"N7": {
+"q": 1,
+"t": "clear"
+},
+"N8": {
+"q": 2,
+"t": "clear"
+},
+"N9": {
+"q": 2,
+"t": "clear"
 },
 "O1": {
-"t": "brush",
-"q": 2
-},
-"O2": {
-"t": "vineyard",
-"q": 2
-},
-"O3": {
-"t": "vineyard",
-"q": 2
-},
-"O4": {
-"t": "stream",
-"q": 1
-},
-"O5": {
-"t": "vineyard",
-"q": 2
-},
-"O6": {
-"t": "clear",
-"q": 1
-},
-"O7": {
-"t": "stream",
-"q": 1
-},
-"O8": {
-"t": "road",
-"q": 1
-},
-"O9": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "O10": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "O11": {
-"t": "woods",
-"q": 4
+"q": 4,
+"t": "woods"
 },
 "O12": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "O13": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "O14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "O15": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "O16": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "O17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "O18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "O19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"O2": {
+"q": 2,
+"t": "vineyard"
+},
+"O3": {
+"q": 2,
+"t": "vineyard"
+},
+"O4": {
+"q": 1,
+"t": "stream"
+},
+"O5": {
+"q": 2,
+"t": "vineyard"
+},
+"O6": {
+"q": 1,
+"t": "clear"
+},
+"O7": {
+"q": 1,
+"t": "stream"
+},
+"O8": {
+"q": 1,
+"t": "road"
+},
+"O9": {
+"q": 2,
+"t": "vineyard"
 },
 "P1": {
-"t": "brush",
-"q": 2
-},
-"P2": {
-"t": "clear",
-"q": 2
-},
-"P3": {
-"t": "vineyard",
-"q": 2
-},
-"P4": {
-"t": "vineyard",
-"q": 2
-},
-"P5": {
-"t": "vineyard",
-"q": 2
-},
-"P6": {
-"t": "vineyard",
-"q": 2
-},
-"P7": {
-"t": "stream",
-"q": 1
-},
-"P8": {
-"t": "road",
-"q": 1
-},
-"P9": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "P10": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "P11": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "P12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "P13": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "P14": {
-"t": "road",
-"q": 2
+"q": 2,
+"t": "road"
 },
 "P15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "P16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "P17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "P18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "P19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"P2": {
+"q": 2,
+"t": "clear"
+},
+"P3": {
+"q": 2,
+"t": "vineyard"
+},
+"P4": {
+"q": 2,
+"t": "vineyard"
+},
+"P5": {
+"q": 2,
+"t": "vineyard"
+},
+"P6": {
+"q": 2,
+"t": "vineyard"
+},
+"P7": {
+"q": 1,
+"t": "stream"
+},
+"P8": {
+"q": 1,
+"t": "road"
+},
+"P9": {
+"q": 2,
+"t": "vineyard"
 },
 "Q1": {
-"t": "brush",
-"q": 2
-},
-"Q2": {
-"t": "brush",
-"q": 2
-},
-"Q3": {
-"t": "clear",
-"q": 3
-},
-"Q4": {
-"t": "vineyard",
-"q": 2
-},
-"Q5": {
-"t": "vineyard",
-"q": 2
-},
-"Q6": {
-"t": "vineyard",
-"q": 2
-},
-"Q7": {
-"t": "vineyard",
-"q": 2
-},
-"Q8": {
-"t": "stream",
-"q": 1
-},
-"Q9": {
-"t": "road",
-"q": 1
+"q": 2,
+"t": "brush"
 },
 "Q10": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "Q11": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "Q12": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "Q13": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "Q14": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "Q15": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "Q16": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "Q17": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "Q18": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "Q19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"Q2": {
+"q": 2,
+"t": "brush"
+},
+"Q3": {
+"q": 3,
+"t": "clear"
+},
+"Q4": {
+"q": 2,
+"t": "vineyard"
+},
+"Q5": {
+"q": 2,
+"t": "vineyard"
+},
+"Q6": {
+"q": 2,
+"t": "vineyard"
+},
+"Q7": {
+"q": 2,
+"t": "vineyard"
+},
+"Q8": {
+"q": 1,
+"t": "stream"
+},
+"Q9": {
+"q": 1,
+"t": "road"
 },
 "R1": {
-"t": "woods",
-"q": 2
-},
-"R2": {
-"t": "clear",
-"q": 3
-},
-"R3": {
-"t": "clear",
-"q": 3
-},
-"R4": {
-"t": "clear",
-"q": 2
-},
-"R5": {
-"t": "clear",
-"q": 2
-},
-"R6": {
-"t": "vineyard",
-"q": 2
-},
-"R7": {
-"t": "vineyard",
-"q": 2
-},
-"R8": {
-"t": "stream",
-"q": 1
-},
-"R9": {
-"t": "road",
-"q": 1
+"q": 2,
+"t": "woods"
 },
 "R10": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "R11": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "R12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "R13": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "R14": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "R15": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "R16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "R17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "R18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "R19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"R2": {
+"q": 3,
+"t": "clear"
+},
+"R3": {
+"q": 3,
+"t": "clear"
+},
+"R4": {
+"q": 2,
+"t": "clear"
+},
+"R5": {
+"q": 2,
+"t": "clear"
+},
+"R6": {
+"q": 2,
+"t": "vineyard"
+},
+"R7": {
+"q": 2,
+"t": "vineyard"
+},
+"R8": {
+"q": 1,
+"t": "stream"
+},
+"R9": {
+"q": 1,
+"t": "road"
 },
 "S1": {
-"t": "woods",
-"q": 3
-},
-"S2": {
-"t": "woods",
-"q": 3
-},
-"S3": {
-"t": "clear",
-"q": 3
-},
-"S4": {
-"t": "clear",
-"q": 2
-},
-"S5": {
-"t": "brush",
-"q": 1
-},
-"S6": {
-"t": "clear",
-"q": 2
-},
-"S7": {
-"t": "clear",
-"q": 2
-},
-"S8": {
-"t": "clear",
-"q": 2
-},
-"S9": {
-"t": "stream",
-"q": 1,
-"ponte": true
+"q": 3,
+"t": "woods"
 },
 "S10": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "S11": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "S12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "S13": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "S14": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "S15": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
 },
 "S16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "S17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "S18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "S19": {
-"t": "woods",
-"q": 1
+"q": 1,
+"t": "woods"
+},
+"S2": {
+"q": 3,
+"t": "woods"
+},
+"S3": {
+"q": 3,
+"t": "clear"
+},
+"S4": {
+"q": 2,
+"t": "clear"
+},
+"S5": {
+"q": 1,
+"t": "brush"
+},
+"S6": {
+"q": 2,
+"t": "clear"
+},
+"S7": {
+"q": 2,
+"t": "clear"
+},
+"S8": {
+"q": 2,
+"t": "clear"
+},
+"S9": {
+"ponte": true,
+"q": 1,
+"t": "stream"
 },
 "T1": {
-"t": "woods",
-"q": 2
-},
-"T2": {
-"t": "woods",
-"q": 4
-},
-"T3": {
-"t": "clear",
-"q": 3
-},
-"T4": {
-"t": "clear",
-"q": 2
-},
-"T5": {
-"t": "woods",
-"q": 2
-},
-"T6": {
-"t": "road",
-"q": 1
-},
-"T7": {
-"t": "road",
-"q": 1
-},
-"T8": {
-"t": "road",
-"q": 1
-},
-"T9": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "T10": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "T11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "T12": {
-"t": "brush",
-"q": 1
+"q": 1,
+"t": "brush"
 },
 "T13": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "T14": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "T15": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "T16": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "T17": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "T18": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "T19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"T2": {
+"q": 4,
+"t": "woods"
+},
+"T3": {
+"q": 3,
+"t": "clear"
+},
+"T4": {
+"q": 2,
+"t": "clear"
+},
+"T5": {
+"q": 2,
+"t": "woods"
+},
+"T6": {
+"q": 1,
+"t": "road"
+},
+"T7": {
+"q": 1,
+"t": "road"
+},
+"T8": {
+"q": 1,
+"t": "road"
+},
+"T9": {
+"q": 2,
+"t": "vineyard"
 },
 "U1": {
-"t": "woods",
-"q": 1
-},
-"U2": {
-"t": "woods",
-"q": 3
-},
-"U3": {
-"t": "woods",
-"q": 2
-},
-"U4": {
-"t": "clear",
-"q": 2
-},
-"U5": {
-"t": "clear",
-"q": 2
-},
-"U6": {
-"t": "road",
-"q": 1
-},
-"U7": {
-"t": "woods",
-"q": 1
-},
-"U8": {
-"t": "woods",
-"q": 2
-},
-"U9": {
-"t": "vineyard",
-"q": 2
+"q": 1,
+"t": "woods"
 },
 "U10": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "U11": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "U12": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "U13": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "U14": {
-"t": "road",
-"q": 1
+"q": 1,
+"t": "road"
 },
 "U15": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "wood_building"
 },
 "U16": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "U17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "U18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "U19": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
+},
+"U2": {
+"q": 3,
+"t": "woods"
+},
+"U3": {
+"q": 2,
+"t": "woods"
+},
+"U4": {
+"q": 2,
+"t": "clear"
+},
+"U5": {
+"q": 2,
+"t": "clear"
+},
+"U6": {
+"q": 1,
+"t": "road"
+},
+"U7": {
+"q": 1,
+"t": "woods"
+},
+"U8": {
+"q": 2,
+"t": "woods"
+},
+"U9": {
+"q": 2,
+"t": "vineyard"
 },
 "V1": {
-"t": "woods",
-"q": 3
-},
-"V2": {
-"t": "woods",
-"q": 2
-},
-"V3": {
-"t": "woods",
-"q": 2
-},
-"V4": {
-"t": "clear",
-"q": 2
-},
-"V5": {
-"t": "clear",
-"q": 2
-},
-"V6": {
-"t": "road",
-"q": 1
-},
-"V7": {
-"t": "brush",
-"q": 2
-},
-"V8": {
-"t": "vineyard",
-"q": 3
-},
-"V9": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "woods"
 },
 "V10": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "V11": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "V12": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "V13": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "V14": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "wood_building"
 },
 "V15": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "V16": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "V17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "V18": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "V19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"V2": {
+"q": 2,
+"t": "woods"
+},
+"V3": {
+"q": 2,
+"t": "woods"
+},
+"V4": {
+"q": 2,
+"t": "clear"
+},
+"V5": {
+"q": 2,
+"t": "clear"
+},
+"V6": {
+"q": 1,
+"t": "road"
+},
+"V7": {
+"q": 2,
+"t": "brush"
+},
+"V8": {
+"q": 3,
+"t": "vineyard"
+},
+"V9": {
+"q": 3,
+"t": "vineyard"
 },
 "W1": {
-"t": "woods",
-"q": 3
-},
-"W2": {
-"t": "woods",
-"q": 2
-},
-"W3": {
-"t": "woods",
-"q": 3
-},
-"W4": {
-"t": "brush",
-"q": 3
-},
-"W5": {
-"t": "woods",
-"q": 2
-},
-"W6": {
-"t": "clear",
-"q": 2
-},
-"W7": {
-"t": "road",
-"q": 1
-},
-"W8": {
-"t": "clear",
-"q": 2
-},
-"W9": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "woods"
 },
 "W10": {
-"t": "vineyard",
-"q": 3
+"q": 3,
+"t": "vineyard"
 },
 "W11": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "W12": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "W13": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "W14": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "W15": {
-"t": "stone_building",
-"q": 1
+"q": 1,
+"t": "stone_building"
 },
 "W16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "W17": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "W18": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "W19": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
+},
+"W2": {
+"q": 2,
+"t": "woods"
+},
+"W3": {
+"q": 3,
+"t": "woods"
+},
+"W4": {
+"q": 3,
+"t": "brush"
+},
+"W5": {
+"q": 2,
+"t": "woods"
+},
+"W6": {
+"q": 2,
+"t": "clear"
+},
+"W7": {
+"q": 1,
+"t": "road"
+},
+"W8": {
+"q": 2,
+"t": "clear"
+},
+"W9": {
+"q": 3,
+"t": "vineyard"
 },
 "X1": {
-"t": "woods",
-"q": 2
-},
-"X2": {
-"t": "woods",
-"q": 3
-},
-"X3": {
-"t": "woods",
-"q": 3
-},
-"X4": {
-"t": "woods",
-"q": 4
-},
-"X5": {
-"t": "woods",
-"q": 1
-},
-"X6": {
-"t": "clear",
-"q": 1
-},
-"X7": {
-"t": "clear",
-"q": 2
-},
-"X8": {
-"t": "clear",
-"q": 3
-},
-"X9": {
-"t": "woods",
-"q": 4
+"q": 2,
+"t": "woods"
 },
 "X10": {
-"t": "brush",
-"q": 3
+"q": 3,
+"t": "brush"
 },
 "X11": {
-"t": "vineyard",
-"q": 2
+"q": 2,
+"t": "vineyard"
 },
 "X12": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "X13": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "X14": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "X15": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "X16": {
-"t": "woods",
-"q": 2
+"q": 2,
+"t": "woods"
 },
 "X17": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "X18": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "X19": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
+},
+"X2": {
+"q": 3,
+"t": "woods"
+},
+"X3": {
+"q": 3,
+"t": "woods"
+},
+"X4": {
+"q": 4,
+"t": "woods"
+},
+"X5": {
+"q": 1,
+"t": "woods"
+},
+"X6": {
+"q": 1,
+"t": "clear"
+},
+"X7": {
+"q": 2,
+"t": "clear"
+},
+"X8": {
+"q": 3,
+"t": "clear"
+},
+"X9": {
+"q": 4,
+"t": "woods"
 },
 "Y1": {
-"t": "woods",
-"q": 2
-},
-"Y2": {
-"t": "woods",
-"q": 3
-},
-"Y3": {
-"t": "woods",
-"q": 3
-},
-"Y4": {
-"t": "woods",
-"q": 3
-},
-"Y5": {
-"t": "woods",
-"q": 3
-},
-"Y6": {
-"t": "woods",
-"q": 1
-},
-"Y7": {
-"t": "road",
-"q": 1
-},
-"Y8": {
-"t": "clear",
-"q": 2
-},
-"Y9": {
-"t": "clear",
-"q": 3
+"q": 2,
+"t": "woods"
 },
 "Y10": {
-"t": "woods",
-"q": 4
+"q": 4,
+"t": "woods"
 },
 "Y11": {
-"t": "clear",
-"q": 3
+"q": 3,
+"t": "clear"
 },
 "Y12": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "Y13": {
-"t": "brush",
-"q": 2
+"q": 2,
+"t": "brush"
 },
 "Y14": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "Y15": {
-"t": "stream",
-"q": 1
+"q": 1,
+"t": "stream"
 },
 "Y16": {
-"t": "clear",
-"q": 2
+"q": 2,
+"t": "clear"
 },
 "Y17": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "Y18": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
 },
 "Y19": {
-"t": "clear",
-"q": 1
+"q": 1,
+"t": "clear"
+},
+"Y2": {
+"q": 3,
+"t": "woods"
+},
+"Y3": {
+"q": 3,
+"t": "woods"
+},
+"Y4": {
+"q": 3,
+"t": "woods"
+},
+"Y5": {
+"q": 3,
+"t": "woods"
+},
+"Y6": {
+"q": 1,
+"t": "woods"
+},
+"Y7": {
+"q": 1,
+"t": "road"
+},
+"Y8": {
+"q": 2,
+"t": "clear"
+},
+"Y9": {
+"q": 3,
+"t": "clear"
 }
 },
 "lati": {
-"C6|C7": "window",
-"C7|D7": "window",
-"C7|C8": "window",
-"B7|C7": "window",
 "B6|C7": "window",
+"B7|C7": "window",
+"C6|C7": "window",
+"C6|D6": "window",
+"C7|C8": "window",
+"C7|D7": "window",
 "D5|D6": "window",
+"D6|D7": "window",
 "D6|E6": "window",
 "D6|E7": "window",
-"D6|D7": "window",
-"C6|D6": "window",
+"F12|G13": "window",
+"F13|G13": "window",
+"F13|G14": "window",
+"F14|G14": "window",
+"F16|G17": "window",
+"F17|G17": "window",
 "G12|G13": "window",
 "G13|H12": "window",
 "G13|H13": "window",
-"F13|G13": "window",
-"F12|G13": "window",
+"G14|G15": "window",
 "G14|H13": "window",
 "G14|H14": "window",
-"G14|G15": "window",
-"F14|G14": "window",
-"F13|G14": "window",
 "G16|G17": "window",
+"G17|G18": "window",
 "G17|H16": "window",
 "G17|H17": "window",
-"G17|G18": "window",
-"F17|G17": "window",
-"F16|G17": "window",
+"H16|I17": "window",
+"H17|I17": "window",
 "I16|I17": "window",
+"I17|I18": "window",
 "I17|J16": "window",
 "I17|J17": "window",
-"I17|I18": "window",
-"H17|I17": "window",
-"H16|I17": "window",
+"I8|J8": "window",
+"I9|J8": "window",
 "J7|J8": "window",
+"J8|J9": "window",
 "J8|K8": "window",
 "J8|K9": "window",
-"J8|J9": "window",
-"I9|J8": "window",
-"I8|J8": "window",
-"U14|U15": "window",
-"T15|U15": "window",
 "T14|U15": "window",
-"U16|V16": "window",
-"U16|U17": "window",
-"T16|U16": "window",
+"T15|U15": "window",
 "T15|U16": "window",
+"T16|U16": "window",
+"U12|V12": "window",
+"U13|V12": "window",
+"U13|V13": "window",
+"U14|U15": "window",
+"U14|V13": "window",
+"U14|V14": "window",
+"U16|U17": "window",
+"U16|V16": "window",
 "V11|V12": "window",
 "V12|W12": "window",
-"U13|V12": "window",
-"U12|V12": "window",
-"U14|V13": "window",
-"U13|V13": "window",
-"U14|V14": "window",
-"V15|W16": "window",
 "V15|V16": "window",
+"V15|W16": "window",
 "W12|W13": "window",
 "W13|X12": "window",
 "W13|X13": "window",
 "W14|X13": "window",
 "W14|X14": "window",
+"W15|W16": "window",
 "W15|X14": "window",
-"W15|X15": "window",
-"W15|W16": "window"
+"W15|X15": "window"
 },
-"alture_obiettivo": [],
+"mappa": "C",
 "note": "Mappa C: terreno letto per colore e corretto a vista."
 }
