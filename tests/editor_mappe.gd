@@ -345,6 +345,15 @@ func _prove_modalita(ed) -> void:
 	ed.scegli_tipo("brush")
 	verifica(ed.tipo_esagono(x) == "clear" and ed.tipo_esagono(y) == "clear", "multi: il secondo tocco non toglie")
 	ed.seleziona_esagoni([], "nuova")
+	# copertura: nascono i ciuffi d'erba alta
+	ed.strumento = "singolo"
+	ed.tipo_terreno = "cover"
+	ed.auto_vegetazione = true
+	var n_ciuffi: int = ed.d3.ciuffi.size()
+	_tocca(ed, [_c(x)])
+	verifica(ed.d3.ciuffi.size() >= n_ciuffi + 8, "la copertura non ha messo i ciuffi d'erba")
+	_tocca(ed, [_c(x)])
+	verifica(ed.d3.ciuffi.size() <= n_ciuffi, "togliendo la copertura restano i ciuffi")
 	# Ponti: metti, ruota, togli
 	ed._imposta_modo("ponti")
 	var pz := "C5"

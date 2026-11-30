@@ -818,7 +818,7 @@ func _tavolozza() -> void:
 			_sezione_selezione()
 			_titolo_tav("TIPO DI TERRENO")
 			_lista_tipi(true)
-			_spunta("Aggiorna alberi e cespugli (bosco e macchia si riempiono, il terreno libero si svuota)", auto_vegetazione, func(v): auto_vegetazione = v)
+			_spunta("Aggiorna alberi, cespugli ed erba (bosco, macchia e copertura si riempiono, il terreno libero si svuota)", auto_vegetazione, func(v): auto_vegetazione = v)
 			_spunta("Segna con «?» gli esagoni da controllare (stanza 3D su un terreno che non è edificio, o edificio senza stanza)", mostra_sospetti, func(v): mostra_sospetti = v; _rid())
 		"quota":
 			_sezione_selezione()
@@ -866,7 +866,7 @@ func _tavolozza() -> void:
 		"vegetazione":
 			_titolo_tav("ALBERI E CESPUGLI")
 			_spiega("Albero e cespuglio: tocca per piantarne uno, trascina per piantarne una fila. Gomma: toglie tutto nel cerchio. Riempi e svuota lavorano sull'intero esagono.")
-			_scelte([["albero", "Albero"], ["cespuglio", "Cespuglio"], ["gomma", "Gomma"], ["riempi_bosco", "Riempi: bosco"], ["riempi_macchia", "Riempi: macchia"], ["svuota", "Svuota esagono"]], attrezzo_veg, func(v): attrezzo_veg = v)
+			_scelte([["albero", "Albero"], ["cespuglio", "Cespuglio"], ["gomma", "Gomma"], ["riempi_bosco", "Riempi: bosco"], ["riempi_macchia", "Riempi: macchia"], ["riempi_erba", "Riempi: erba alta"], ["svuota", "Svuota esagono"]], attrezzo_veg, func(v): attrezzo_veg = v)
 			_titolo_tav("GRANDEZZA")
 			var s := HSlider.new()
 			s.min_value = 30
@@ -1558,6 +1558,8 @@ func _dipingi_tipo(h: String, tipo := "") -> void:
 				_riempi(h, true)
 			"brush":
 				_riempi(h, false)
+			"cover":
+				_riempi_erba(h)
 			"clear", "road", "stream", "water", "beach", "wharf", "subpen", "stone_building", "wood_building", "bunker", "fuel_tank", "monument", "crater", "cliff", "boulder":
 				_svuota(h)
 
@@ -1808,6 +1810,23 @@ func _riempi(h: String, bosco: bool) -> void:
 			x += passo
 		y += passo * 0.87
 
+## Ciuffi d'erba alta degli esagoni di copertura (come nelle mappe A e B).
+func _riempi_erba(h: String) -> void:
+	_svuota(h)
+	var c := MappaScript.centro_tex(h)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(h + lettera + "erba")
+	var passo := 36.0
+	var y := -RAGGIO
+	while y <= RAGGIO:
+		var x := -RAGGIO
+		while x <= RAGGIO:
+			var q := c + Vector2(x + rng.randf_range(-passo * 0.4, passo * 0.4), y + rng.randf_range(-passo * 0.4, passo * 0.4))
+			if _dentro_hex(q, h) and q.distance_to(c) < RAGGIO * 0.9:
+				d3.ciuffi.append([snappedf(q.x, 0.1), snappedf(q.y, 0.1)])
+			x += passo
+		y += passo * 0.87
+
 func _svuota(h: String) -> void:
 	for k in ["alberi", "cespugli", "ciuffi"]:
 		var tenuti: Array = []
@@ -1837,6 +1856,10 @@ func _vegetazione(p: Vector2, h: String, _inizio: bool) -> void:
 			if h != "" and not _toccato.has(h):
 				_toccato[h] = true
 				_riempi(h, attrezzo_veg == "riempi_bosco")
+		"riempi_erba":
+			if h != "" and not _toccato.has(h):
+				_toccato[h] = true
+				_riempi_erba(h)
 		"svuota":
 			if h != "" and not _toccato.has(h):
 				_toccato[h] = true
