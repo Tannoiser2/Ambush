@@ -626,6 +626,9 @@ func _aggiorna_oggetti() -> void:
 				if d > migliore and (t.tipo(str(x)) == "road" or t.tipo(str(y)) == "road" or migliore < 0.0):
 					migliore = d
 					dir = (centro_px(str(y)) - centro_px(str(x))).normalized()
+		var rot := int(t.esagoni.get(h, {}).get("ponte_rot", -1))
+		if rot >= 0:
+			dir = [Vector2(0, 1), Vector2(270.8, 157.0), Vector2(270.8, -157.0)][clampi(rot, 0, 2)].normalized()
 		var intatto := t.ponte(h)
 		var quota := maxf(altezza_px(c + dir * RAGGIO_PX), altezza_px(c - dir * RAGGIO_PX)) + 0.06
 		var lung := RAGGIO_PX * 2.1 * K

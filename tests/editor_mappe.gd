@@ -313,7 +313,82 @@ func _prove_nuove(ed) -> void:
 	await process_frame
 	_prove_filtri(ed)
 	await process_frame
+	_prove_modalita(ed)
 	_passi_nuovi = ed._annulla.size() - passi0
+
+## Modalità Singolo e Multi, ponti ruotabili, finestre che si tolgono, pianta da edificio.
+func _prove_modalita(ed) -> void:
+	ed._imposta_modo("terreno")
+	ed.imposta_famiglie(true)
+	var x := "C3"
+	var y := "C4"
+	# Singolo: un tocco mette il terreno, un altro lo toglie
+	ed.strumento = "singolo"
+	ed.tipo_terreno = "woods"
+	ed._esagono(x)["t"] = "clear"
+	_tocca(ed, [_c(x)])
+	verifica(ed.tipo_esagono(x) == "woods", "singolo: il primo tocco non mette il terreno")
+	_tocca(ed, [_c(x)])
+	verifica(ed.tipo_esagono(x) == "clear", "singolo: il secondo tocco non toglie il terreno")
+	# Multi: scelgo due esagoni, tocco il terreno: applica; ancora: toglie
+	ed.strumento = "seleziona"
+	ed.operazione = "alterna"
+	ed.seleziona_esagoni([], "nuova")
+	_tocca(ed, [_c(x)])
+	_tocca(ed, [_c(y)])
+	verifica(ed.selezione.has(x) and ed.selezione.has(y), "multi: due tocchi non scelgono due esagoni")
+	_tocca(ed, [_c(y)])
+	verifica(ed.selezione.has(x) and not ed.selezione.has(y), "multi: toccare un esagono scelto non lo toglie")
+	_tocca(ed, [_c(y)])
+	ed.scegli_tipo("brush")
+	verifica(ed.tipo_esagono(x) == "brush" and ed.tipo_esagono(y) == "brush", "multi: il terreno non va a tutti")
+	ed.scegli_tipo("brush")
+	verifica(ed.tipo_esagono(x) == "clear" and ed.tipo_esagono(y) == "clear", "multi: il secondo tocco non toglie")
+	ed.seleziona_esagoni([], "nuova")
+	# Ponti: metti, ruota, togli
+	ed._imposta_modo("ponti")
+	var pz := "C5"
+	ed._esagono(pz)["t"] = "stream"
+	ed.attrezzo_ponte = "metti"
+	_tocca(ed, [_c(pz)])
+	verifica(bool(ed.ter.esagoni[pz].get("ponte", false)), "ponte non messo")
+	ed.attrezzo_ponte = "ruota"
+	_tocca(ed, [_c(pz)])
+	verifica(int(ed.ter.esagoni[pz].get("ponte_rot", -1)) == 0, "ponte non ruotato")
+	verifica(absf(ed._dir_ponte(pz).x) < 0.01, "l'asse verticale non è verticale")
+	for i in 3:
+		_tocca(ed, [_c(pz)])
+	verifica(not ed.ter.esagoni[pz].has("ponte_rot"), "il giro non è tornato all'automatico")
+	_tocca(ed, [_c(pz)])
+	ed.attrezzo_ponte = "metti"
+	_tocca(ed, [_c(pz)])
+	verifica(not ed.ter.esagoni[pz].has("ponte") and not ed.ter.esagoni[pz].has("ponte_rot"), "ponte non tolto")
+	# Edifici: finestra, poi di nuovo finestra = muro; pianta da edificio
+	ed._imposta_modo("edifici")
+	var n_case: int = ed.d3.case.size()
+	var st: Dictionary = ed.d3.case[n_case - 1]
+	var an: Array = ed._angoli(st)
+	var meta: Vector2 = ((an[0] as Vector2) + (an[1] as Vector2)) / 2.0
+	ed.attrezzo_ed = "finestra"
+	ed.piano_ed = 0
+	_tocca(ed, [meta])
+	var lati0: Array = ed._lista_lati(st)[0]
+	verifica(ed._tipo_a(lati0, 0.5) == "finestra", "finestra non messa")
+	_tocca(ed, [meta])
+	lati0 = ed._lista_lati(st)[0]
+	verifica(ed._tipo_a(lati0, 0.5) == "muro", "la seconda finestra non rimette il muro")
+	var z1 := "D12"
+	var z2 := "D13"
+	ed._esagono(z1)["t"] = "stone_building"
+	ed._esagono(z2)["t"] = "stone_building"
+	ed.attrezzo_ed = "pianta"
+	_tocca(ed, [_c(z1)])
+	verifica(ed.d3.case.size() == n_case + 1, "pianta da edificio non creata")
+	verifica(ed.tipo_esagono(z1) == "stone_building" and ed.tipo_esagono(z2) == "stone_building", "la pianta ha cambiato gli esagoni")
+	ed.attrezzo_ed = "pianta"
+	_tocca(ed, [_c(z1)])
+	verifica(ed.d3.case.size() == n_case + 1, "la pianta è stata creata due volte")
+	ed._imposta_modo("terreno")
 
 ## Un esagono della mappa con quel tipo di terreno e quella quota.
 func _trova(ed, tipo: String, escludi := "") -> String:

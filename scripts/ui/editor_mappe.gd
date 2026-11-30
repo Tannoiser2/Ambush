@@ -71,6 +71,8 @@ var tipo_lato := "crest"
 var attrezzo_veg := "albero"
 var raggio_pennello := 90.0
 var attrezzo_ed := "sposta"
+## Ponti: «metti» (mette o toglie) o «ruota» (cambia la direzione del ponte).
+var attrezzo_ponte := "metti"
 ## Piano su cui lavorano muri, finestre e porte: 0 terra, 1 primo piano (le pareti del piano di sopra stanno in «lati2»).
 var piano_ed := 0
 
@@ -90,10 +92,11 @@ var sospetti: Dictionary = {}
 var mostra_sospetti := true
 
 # selezione di esagoni (Terreno, Quote; «Edificio dalla selezione» negli Edifici)
-## «seleziona» (tocco o trascinamento), «riquadro», «pennello» (dipinge subito)
-var strumento := "seleziona"
-## «nuova», «aggiungi», «togli»
-var operazione := "nuova"
+## «singolo» (un tocco mette il valore scelto, un altro lo toglie), «seleziona» (multi: tocco o trascinamento),
+## «riquadro» (multi a rettangolo), «pennello» (dipinge subito)
+var strumento := "singolo"
+## «alterna» (un tocco aggiunge o toglie dalla selezione), «nuova», «aggiungi», «togli»
+var operazione := "alterna"
 var selezione: Dictionary = {}
 var _sel_aggiungi := true
 var _riquadro: Array = []
@@ -576,7 +579,7 @@ func _fine_tratto() -> void:
 	_chiudi_disegno_curva()
 	if _istantanea != null and (JSON.stringify(_istantanea[0]) != JSON.stringify(ter) or JSON.stringify(_istantanea[1]) != JSON.stringify(d3)):
 		_annulla.append(_istantanea)
-		if _annulla.size() > 40:
+		if _annulla.size() > 80:
 			_annulla.pop_front()
 		_salva()
 	_istantanea = null
@@ -772,19 +775,26 @@ func _spunta(testo: String, valore: bool, cb: Callable) -> void:
 	tavolozza.add_child(c)
 
 func _sezione_selezione() -> void:
-	_titolo_tav("STRUMENTO")
-	_scelte([["seleziona", "Seleziona"], ["riquadro", "Riquadro"], ["pennello", "Pennello"]], strumento,
-		func(v): strumento = v; _tavolozza(), {}, 2)
-	if strumento != "pennello":
-		_scelte([["nuova", "Nuova"], ["aggiungi", "Aggiungi"], ["togli", "Togli"]], operazione, func(v): operazione = v)
-		_spiega("Seleziona: tocca un esagono o trascina sopra più esagoni. Riquadro: trascina un rettangolo. Nuova ricomincia, Aggiungi e Togli cambiano la selezione (col mouse anche Maiuscole e Ctrl).")
-	else:
-		_spiega("Pennello: tocca o trascina per dipingere subito con il valore scelto sotto.")
-	_azioni([["Tutti", _sel_tutti], ["Nessuno", _sel_nessuno], ["Inverti", _sel_inverti],
-		["Uguali", _sel_uguali, "Aggiunge tutti gli esagoni con lo stesso terreno (o la stessa quota) di quelli già scelti"]])
-	_etichetta_sel = _spiega("")
-	_etichetta_sel.add_theme_color_override("font_color", COLORE_SEL)
-	_aggiorna_sel()
+	_titolo_tav("COME MODIFICARE")
+	var attuale := "multi" if strumento in ["seleziona", "riquadro"] else strumento
+	_scelte([["singolo", "Singolo"], ["multi", "Multi"], ["pennello", "Pennello"]], attuale,
+		func(v):
+			strumento = "seleziona" if v == "multi" else str(v)
+			_tavolozza(), {}, 3)
+	var cosa := "il terreno" if modo == "terreno" else "la quota"
+	match strumento:
+		"singolo":
+			_spiega("Scegli %s qui sotto, poi tocca un esagono: lo metti. Tocca di nuovo lo stesso esagono e lo togli." % cosa)
+		"pennello":
+			_spiega("Tocca o trascina per dipingere subito con il valore scelto sotto.")
+		_:
+			_spiega("Tocca o trascina sugli esagoni per sceglierli (toccando uno già scelto lo togli). Poi tocca %s qui sotto per darlo a tutti; toccalo ancora per toglierlo." % cosa)
+			_spunta("Scegli con un rettangolo", strumento == "riquadro", func(v): strumento = "riquadro" if v else "seleziona"; _tavolozza())
+			_azioni([["Tutti", _sel_tutti], ["Nessuno", _sel_nessuno], ["Inverti", _sel_inverti],
+				["Uguali", _sel_uguali, "Aggiunge tutti gli esagoni con lo stesso terreno (o la stessa quota) di quelli già scelti"]])
+			_etichetta_sel = _spiega("")
+			_etichetta_sel.add_theme_color_override("font_color", COLORE_SEL)
+			_aggiorna_sel()
 
 func _aggiorna_sel() -> void:
 	if _etichetta_sel == null or not is_instance_valid(_etichetta_sel):
@@ -848,7 +858,11 @@ func _tavolozza() -> void:
 			_azioni([["Raddrizza", raddrizza_curva], ["Elimina", elimina_curva]])
 		"ponti":
 			_titolo_tav("PONTI")
-			_spiega("Tocca un esagono di ruscello o di acqua per mettere o togliere il ponte.")
+			_scelte([["metti", "Metti o togli"], ["ruota", "Ruota"]], attrezzo_ponte, func(v): attrezzo_ponte = v; _tavolozza())
+			if attrezzo_ponte == "metti":
+				_spiega("Tocca un esagono di ruscello o di acqua per mettere il ponte; toccalo di nuovo per toglierlo.")
+			else:
+				_spiega("Tocca un ponte per girarlo: a ogni tocco cambia l'asse (verticale, diagonale, altra diagonale, automatico). La linea gialla sulla mappa mostra come è girato. Vale per il disegno 3D.")
 		"vegetazione":
 			_titolo_tav("ALBERI E CESPUGLI")
 			_spiega("Albero e cespuglio: tocca per piantarne uno, trascina per piantarne una fila. Gomma: toglie tutto nel cerchio. Riempi e svuota lavorano sull'intero esagono.")
@@ -863,18 +877,28 @@ func _tavolozza() -> void:
 			s.value_changed.connect(func(v): raggio_pennello = v; _rid())
 			tavolozza.add_child(s)
 		"edifici":
-			_titolo_tav("EDIFICI")
-			_scelte([["sposta", "Sposta"], ["nuova", "Nuova stanza"], ["esagoni", "Esagoni"], ["angolo_piu", "Angolo +"],
-				["angolo_meno", "Angolo -"], ["muro", "Muro"], ["finestra", "Finestra"], ["porta", "Porta"], ["apri", "Varco"]],
-				attrezzo_ed, func(v): attrezzo_ed = v; _tavolozza(); _rid())
+			_titolo_tav("PLANIMETRIA DELLA STANZA")
+			var forma := [["sposta", "Sposta"], ["nuova", "Nuova stanza"], ["pianta", "Da edificio"], ["esagoni", "Esagoni"],
+				["angolo_piu", "Angolo +"], ["angolo_meno", "Angolo -"]]
+			var pareti := [["muro", "Muro"], ["finestra", "Finestra"], ["porta", "Porta"], ["apri", "Varco"]]
+			_scelte(forma, attrezzo_ed, func(v): attrezzo_ed = v; _tavolozza(); _rid())
+			_titolo_tav("PARETI: MURI, FINESTRE, PORTE")
+			var col_p := {"muro": COLORI_PARETE["muro"], "finestra": COLORI_PARETE["finestra"], "porta": COLORI_PARETE["porta"], "apri": Color(1, 1, 1, 0.8)}
+			_scelte(pareti, attrezzo_ed, func(v): attrezzo_ed = v; _tavolozza(); _rid(), col_p, 2)
 			var spiegazioni := {
-				"sposta": "Tocca una stanza per sceglierla; trascina i quadratini degli angoli per cambiarne la forma, o l'interno per spostarla.",
-				"nuova": "Tocca dove mettere una stanza nuova.",
+				"sposta": "Tocca una stanza per sceglierla; trascina i quadratini bianchi degli angoli per cambiarne la forma, o l'interno per spostarla.",
+				"nuova": "Tocca dove mettere una stanza nuova (quadrata, poi la modelli con gli angoli).",
+				"pianta": "Da edificio: tocca un edificio che non ha ancora la planimetria: nasce la stanza che ne segue gli esagoni, poi la modelli con Sposta e gli angoli.",
 				"esagoni": "Tocca un esagono per metterlo nell'edificio o toglierlo: è quello che usa il motore (bordo d'ottone).",
 				"angolo_piu": "Tocca una parete della stanza: nasce un angolo nuovo da trascinare con Sposta.",
 				"angolo_meno": "Tocca un angolo della stanza per toglierlo.",
+				"muro": "Tocca lungo una parete: quel tratto diventa muro pieno (toglie finestre, porte e varchi).",
+				"finestra": "Tocca lungo una parete per aprirci una finestra (azzurra); toccala ancora per rimettere il muro.",
+				"porta": "Tocca lungo una parete per metterci una porta (verde); toccala ancora per rimettere il muro.",
+				"apri": "Tocca lungo una parete per aprire un varco senza porta (bianco); toccalo ancora per rimettere il muro.",
 			}
-			_spiega(str(spiegazioni.get(attrezzo_ed, "Tocca lungo una parete per cambiarla.")))
+			_spiega(str(spiegazioni.get(attrezzo_ed, "")))
+			_spiega("Colori sulle pareti: rosso muro, azzurro finestra, verde porta, bianco varco. Si lavora sul piano scelto qui sotto.")
 			_titolo_tav("PIANO DELLE PARETI")
 			_scelte([["0", "Terra"], ["1", "Primo piano"]], str(piano_ed), func(v): piano_ed = int(v); _tavolozza(); _rid())
 			_spiega("Muri, finestre, porte e varchi si cambiano sul piano scelto: il primo piano (campanile, case a due piani) ha pareti sue e il piano terra non cambia. Sulla mappa si vedono quelle del piano scelto.")
@@ -1048,6 +1072,8 @@ func _disegna_dati() -> void:
 			if modo == "ponti":
 				ci.draw_colored_polygon(pol, Color(0.95, 0.75, 0.1, 0.45))
 				_testo_centrato(ci, cen, "PONTE", dim_testo, Color.BLACK)
+				var dp := _dir_ponte(h)
+				ci.draw_line(cen - dp * RAGGIO * zoom * 0.9, cen + dp * RAGGIO * zoom * 0.9, Color(1, 0.9, 0.1), maxf(3.0, 8.0 * zoom))
 			else:
 				ci.draw_polyline(_chiuso(_poligono_hex(h, 0.55)), Color(0.95, 0.75, 0.1, 0.8), 2.0)
 		# bordo giallo: ciò che è cambiato rispetto all'originale, solo per gli strati accesi
@@ -1472,13 +1498,31 @@ func _applica(p: Vector2, inizio: bool) -> void:
 						_dipingi_tipo(h)
 					else:
 						_esagono(h)["q"] = quota_scelta
+			elif strumento == "singolo":
+				if h != "" and inizio:
+					if modo == "terreno":
+						_alterna_tipo_singolo(h)
+					else:
+						_alterna_quota_singola(h)
 			else:
 				_seleziona_in(p, h, inizio)
 		"ponti":
 			if h != "" and inizio:
 				var e := _esagono(h)
-				if bool(e.get("ponte", false)):
+				if attrezzo_ponte == "ruota":
+					if bool(e.get("ponte", false)):
+						var r := int(e.get("ponte_rot", -1)) + 1
+						if r > 2:
+							e.erase("ponte_rot")
+							_dici("Ponte su %s: direzione automatica." % h)
+						else:
+							e["ponte_rot"] = r
+							_dici("Ponte su %s: asse %s." % [h, ["verticale", "diagonale in discesa", "diagonale in salita"][r]])
+					else:
+						_dici("Qui non c'è un ponte: prima mettilo con «Metti o togli».")
+				elif bool(e.get("ponte", false)):
 					e.erase("ponte")
+					e.erase("ponte_rot")
 				else:
 					e["ponte"] = true
 		"lati":
@@ -1499,21 +1543,65 @@ func _esagono(h: String) -> Dictionary:
 		ter.esagoni[h] = {"t": "clear", "q": 1}
 	return ter.esagoni[h]
 
-func _dipingi_tipo(h: String) -> void:
+func _dipingi_tipo(h: String, tipo := "") -> void:
+	if tipo == "":
+		tipo = tipo_terreno
 	var e := _esagono(h)
-	if str(e.get("t", "")) == tipo_terreno:
+	if str(e.get("t", "")) == tipo:
 		return
-	e["t"] = tipo_terreno
-	if not tipo_terreno in EDIF:
+	e["t"] = tipo
+	if not tipo in EDIF:
 		e.erase("piani")
 	if auto_vegetazione:
-		match tipo_terreno:
+		match tipo:
 			"woods":
 				_riempi(h, true)
 			"brush":
 				_riempi(h, false)
 			"clear", "road", "stream", "water", "beach", "wharf", "subpen", "stone_building", "wood_building", "bunker", "fuel_tank", "monument", "crater", "cliff", "boulder":
 				_svuota(h)
+
+## Modo Singolo: un tocco mette il terreno scelto, un altro tocco sullo stesso esagono lo toglie (torna libero).
+func _alterna_tipo_singolo(h: String) -> void:
+	if str(_esagono(h).get("t", "clear")) == tipo_terreno:
+		_dipingi_tipo(h, "clear")
+		_dici("%s tolto da %s." % [_maiuscola(str(TerrenoScript.NOMI.get(tipo_terreno, tipo_terreno))), h])
+	else:
+		_dipingi_tipo(h)
+		_dici("%s su %s." % [_maiuscola(str(TerrenoScript.NOMI.get(tipo_terreno, tipo_terreno))), h])
+
+## Modo Singolo sulle quote: un tocco dà il livello scelto, un altro torna al livello originale.
+func _alterna_quota_singola(h: String) -> void:
+	var e := _esagono(h)
+	if int(e.get("q", 1)) == quota_scelta:
+		e["q"] = int(ter_orig.get("esagoni", {}).get(h, {}).get("q", 1))
+	else:
+		e["q"] = quota_scelta
+
+## Asse del ponte sulla mappa: quello scelto con «Ruota», altrimenti quello che collega le rive (come in 3D).
+func _dir_ponte(h: String) -> Vector2:
+	var r := int(ter.esagoni.get(h, {}).get("ponte_rot", -1))
+	if r >= 0:
+		return [Vector2(0, 1), Vector2(270.8, 157.0), Vector2(270.8, -157.0)][clampi(r, 0, 2)].normalized()
+	var c := MappaScript.centro_tex(h)
+	var capi: Array = []
+	for v in E.vicini(h):
+		var tv := str(ter.esagoni.get(v, {}).get("t", "clear"))
+		if tv != "stream":
+			capi.append(v)
+	var dir := Vector2(1, 0)
+	var migliore := -1.0
+	for x in capi:
+		for y in capi:
+			if x == y:
+				continue
+			var d := MappaScript.centro_tex(str(x)).distance_to(MappaScript.centro_tex(str(y)))
+			var tx := str(ter.esagoni.get(x, {}).get("t", "clear"))
+			var ty := str(ter.esagoni.get(y, {}).get("t", "clear"))
+			if d > migliore and (tx == "road" or ty == "road" or migliore < 0.0):
+				migliore = d
+				dir = (MappaScript.centro_tex(str(y)) - MappaScript.centro_tex(str(x))).normalized()
+	return dir
 
 func _dipingi_lato(p: Vector2) -> void:
 	var h := esagono_px(p)
@@ -1557,7 +1645,9 @@ func _seleziona_in(p: Vector2, h: String, inizio: bool) -> void:
 		return
 	if inizio:
 		var op := _op_effettiva()
-		if op == "nuova":
+		if op == "alterna":
+			_sel_aggiungi = not selezione.has(h)
+		elif op == "nuova":
 			# toccare l'unico esagono scelto lo deseleziona
 			if selezione.size() == 1 and selezione.has(h):
 				selezione.clear()
@@ -1565,7 +1655,8 @@ func _seleziona_in(p: Vector2, h: String, inizio: bool) -> void:
 				_aggiorna_sel()
 				return
 			selezione.clear()
-		_sel_aggiungi = op != "togli"
+		if op != "alterna":
+			_sel_aggiungi = op != "togli"
 	if h == "":
 		return
 	if _sel_aggiungi:
@@ -1590,6 +1681,12 @@ func _chiudi_riquadro() -> void:
 
 ## Cambia la selezione con una lista di esagoni: «nuova», «aggiungi» o «togli».
 func seleziona_esagoni(lista: Array, op := "nuova") -> void:
+	if op == "alterna":
+		var tutti := not lista.is_empty()
+		for h in lista:
+			if not selezione.has(str(h)):
+				tutti = false
+		op = "togli" if tutti else "aggiungi"
 	if op == "nuova":
 		selezione.clear()
 	for h in lista:
@@ -1638,26 +1735,43 @@ func scegli_tipo(t: String) -> void:
 	if not bool(tipi_attivi.get(t, true)):
 		attiva_tipo(t, true)
 		_dici("Ho riacceso «%s» per poter dipingere." % TerrenoScript.NOMI.get(t, t))
-	if selezione.is_empty():
+	if selezione.is_empty() or not strumento in ["seleziona", "riquadro"]:
 		return
+	# se tutti gli esagoni scelti hanno già questo terreno, un altro tocco lo toglie (tornano liberi)
+	var tutti := true
+	for h in selezione:
+		if str(_esagono(str(h)).get("t", "clear")) != t:
+			tutti = false
+	var nome := _maiuscola(str(TerrenoScript.NOMI.get(t, t)))
 	_inizia_tratto()
 	for h in selezione:
-		_dipingi_tipo(str(h))
+		_dipingi_tipo(str(h), "clear" if (tutti and t != "clear") else t)
 	_fine_tratto()
-	_dici("%s a %d esagoni." % [_maiuscola(str(TerrenoScript.NOMI.get(t, t))), selezione.size()])
+	if tutti and t != "clear":
+		_dici("%s tolto da %d esagoni." % [nome, selezione.size()])
+	else:
+		_dici("%s a %d esagoni." % [nome, selezione.size()])
 
 func _maiuscola(t: String) -> String:
 	return t.substr(0, 1).to_upper() + t.substr(1)
 
 func scegli_quota(q: int) -> void:
 	quota_scelta = q
-	if selezione.is_empty():
+	if selezione.is_empty() or not strumento in ["seleziona", "riquadro"]:
 		return
+	# se tutti hanno già questo livello, un altro tocco li riporta al livello originale
+	var tutti := true
+	for h in selezione:
+		if int(_esagono(str(h)).get("q", 1)) != q:
+			tutti = false
 	_inizia_tratto()
 	for h in selezione:
-		_esagono(str(h))["q"] = q
+		_esagono(str(h))["q"] = int(ter_orig.get("esagoni", {}).get(str(h), {}).get("q", 1)) if tutti else q
 	_fine_tratto()
-	_dici("Livello %d a %d esagoni." % [q, selezione.size()])
+	if tutti:
+		_dici("Livello %d tolto da %d esagoni (tornano all'originale)." % [q, selezione.size()])
+	else:
+		_dici("Livello %d a %d esagoni." % [q, selezione.size()])
 
 func cambia_quota(d: int) -> void:
 	if selezione.is_empty():
@@ -1977,6 +2091,8 @@ func _edifici(p: Vector2, h: String, inizio: bool) -> void:
 				if _trascina_angolo < 0:
 					stanza_sel = _stanza_in(p)
 					_trascina_stanza = stanza_sel >= 0
+					if stanza_sel < 0 and h != "" and str(ter.esagoni.get(h, {}).get("t", "")) in EDIF:
+						_dici("Questo edificio non ha la planimetria: scegli «Da edificio» e toccalo.")
 				_ultimo_px = p
 				_aggiorna_info()
 				return
@@ -2012,6 +2128,9 @@ func _edifici(p: Vector2, h: String, inizio: bool) -> void:
 		"esagoni":
 			if inizio and h != "":
 				alterna_esagono_edificio(h)
+		"pianta":
+			if inizio and h != "":
+				pianta_da_edificio(h)
 		"angolo_piu":
 			if not inizio:
 				return
@@ -2054,8 +2173,59 @@ func _edifici(p: Vector2, h: String, inizio: bool) -> void:
 			var lista := _lista_lati(st)
 			while lista.size() < an.size():
 				lista.append([[0.0, 1.0, "muro"]])
+			# toccare di nuovo una finestra, una porta o un varco dello stesso tipo rimette il muro
+			if tipo != "muro" and _tipo_a(lista[pv[1]], float(pv[2])) == tipo:
+				tipo = "muro"
+				var seg := _tratto_a(lista[pv[1]], float(pv[2]))
+				lista[pv[1]] = _metti_tratto(lista[pv[1]], float(seg[0]), float(seg[1]), "muro")
+				_dici("Tolto: di nuovo muro.")
+				_aggiorna_info()
+				return
 			lista[pv[1]] = _metti_tratto(lista[pv[1]], clampf(float(pv[2]) - largo / 2.0, 0.0, 1.0), clampf(float(pv[2]) + largo / 2.0, 0.0, 1.0), tipo)
 			_aggiorna_info()
+
+## Tratto della parete (lista di [da, a, tipo]) che contiene la posizione t (0–1).
+func _tratto_a(segs: Array, t: float) -> Array:
+	for sg in segs:
+		if t >= float(sg[0]) and t <= float(sg[1]):
+			return sg
+	return [0.0, 1.0, "muro"]
+
+func _tipo_a(segs: Array, t: float) -> String:
+	var tipo := str(_tratto_a(segs, t)[2])
+	return {"finestra": "finestra", "porta": "porta", "varco": "varco"}.get(tipo, "muro")
+
+## Crea la stanza che segue gli esagoni dell'edificio toccato (se nessuna stanza lo copre già).
+func pianta_da_edificio(h: String) -> void:
+	var gruppo := gruppo_edificio(h)
+	if gruppo.is_empty():
+		_dici("Qui non c'è un edificio: tocca un esagono di edificio.")
+		return
+	var c := _centro_punti(gruppo.map(func(x): return MappaScript.centro_tex(str(x))))
+	if _stanza_in(c) >= 0 or _stanza_in(MappaScript.centro_tex(h)) >= 0:
+		stanza_sel = maxi(_stanza_in(MappaScript.centro_tex(h)), _stanza_in(c))
+		attrezzo_ed = "sposta"
+		_tavolozza()
+		_dici("Questo edificio ha già la planimetria: ora puoi modellarla.")
+		return
+	var legno := str(ter.esagoni.get(h, {}).get("t", "")) == "wood_building"
+	var prima := {}
+	for x in gruppo:
+		prima[x] = str(ter.esagoni.get(x, {}).get("t", "clear"))
+	var sel_prima := selezione.duplicate()
+	selezione = {}
+	for x in gruppo:
+		selezione[x] = true
+	edificio_da_selezione()
+	for x in gruppo:
+		_esagono(str(x))["t"] = prima[x]
+	selezione = sel_prima
+	if legno and stanza_sel >= 0:
+		d3.case[stanza_sel]["tipo"] = "legno"
+	_salva()
+	attrezzo_ed = "sposta"
+	_tavolozza()
+	_dici("Planimetria creata: trascina gli angoli per modellarla.")
 
 ## Inserisce un angolo sulla parete j della stanza i, alla posizione t (0–1): la parete si divide in due.
 func aggiungi_angolo(i: int, j: int, t: float) -> void:
