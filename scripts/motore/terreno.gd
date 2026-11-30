@@ -396,16 +396,18 @@ func vista(a: String, b: String, postura_a := "standing", postura_b := "standing
 func _calcola_vista(a: String, b: String, postura_a: String, postura_b: String, piano_a := 0, piano_b := 0) -> Dictionary:
 	# Dal piano superiore (la cella campanaria) si vede da tutti i lati: niente muri.
 	var m := _vista_edificio(a, b, postura_a, postura_b) if piano_a == 0 else ""
-	if m == "" and piano_b == 0:
+	if m != "":
+		return {"ok": false, "motivo": m, "dove": a}
+	if piano_b == 0:
 		m = _vista_edificio(b, a, postura_b, postura_a)
 	if m != "":
-		return {"ok": false, "motivo": m}
+		return {"ok": false, "motivo": m, "dove": b}
 	if E.adiacenti(a, b):
 		var tl := tipo_lato(a, b)
 		if tl == "stonewall" and (postura_a == "prone" or postura_b == "prone"):
-			return {"ok": false, "motivo": "un muretto copre il soldato a terra"}
+			return {"ok": false, "motivo": "un muretto copre il soldato a terra", "dove": E.lato(a, b)}
 		if tl == "crest":
-			return {"ok": false, "motivo": "una cresta separa i due esagoni"}
+			return {"ok": false, "motivo": "una cresta separa i due esagoni", "dove": E.lato(a, b)}
 		return {"ok": true, "motivo": ""}
 	var p := percorso_vista(a, b)
 	var qa := quota(a) + piano_a
@@ -413,26 +415,26 @@ func _calcola_vista(a: String, b: String, postura_a: String, postura_b: String, 
 	for h in p.esagoni:
 		var mot := _blocca_esagono(h, a, b, qa, qb)
 		if mot != "":
-			return {"ok": false, "motivo": mot}
+			return {"ok": false, "motivo": mot, "dove": h}
 	for coppia in p.bisecati:
 		var m1 := _blocca_esagono(coppia[0], a, b, qa, qb)
 		var m2 := _blocca_esagono(coppia[1], a, b, qa, qb)
 		if m1 != "" and m2 != "":
-			return {"ok": false, "motivo": m1}
+			return {"ok": false, "motivo": m1, "dove": coppia[0]}
 	for k in p.lati:
 		var tl := str(lati.get(k, ""))
 		if tl == "stonewall":
 			var pp: PackedStringArray = k.split("|")
 			if (a in pp and postura_a == "prone") or (b in pp and postura_b == "prone"):
-				return {"ok": false, "motivo": "un muretto copre il soldato a terra"}
+				return {"ok": false, "motivo": "un muretto copre il soldato a terra", "dove": k}
 		if tl == "crest":
-			return {"ok": false, "motivo": "una cresta blocca la vista"}
+			return {"ok": false, "motivo": "una cresta blocca la vista", "dove": k}
 		if tl == "embankment" and qa != qb:
 			var parti: PackedStringArray = k.split("|")
 			var livello := maxi(quota(parti[0]), quota(parti[1]))
 			var alto_h := a if qa > qb else b
 			if livello > mini(qa, qb) and not (alto_h in [parti[0], parti[1]]):
-				return {"ok": false, "motivo": "una scarpata blocca la vista"}
+				return {"ok": false, "motivo": "una scarpata blocca la vista", "dove": k}
 	return {"ok": true, "motivo": ""}
 
 ## Guadi rivelati dai paragrafi (Missione 5).

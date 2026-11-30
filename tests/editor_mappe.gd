@@ -397,6 +397,48 @@ func _prove_modalita(ed) -> void:
 	ed.attrezzo_ed = "pianta"
 	_tocca(ed, [_c(z1)])
 	verifica(ed.d3.case.size() == n_case + 1, "la pianta è stata creata due volte")
+	# Curva di una parete: nascono cinque angoli e il centro si scosta
+	ed._imposta_modo("edifici")
+	ed.piano_ed = 0
+	var ic: int = ed.d3.case.size() - 1
+	var an0: Array = ed._angoli(ed.d3.case[ic])
+	var n_an := an0.size()
+	var mezzo: Vector2 = ((an0[0] as Vector2) + (an0[1] as Vector2)) / 2.0
+	ed.curva_parete(ic, 0, 30.0)
+	var an1: Array = ed._angoli(ed.d3.case[ic])
+	verifica(an1.size() == n_an + 5, "la curva non ha aggiunto cinque angoli")
+	verifica(absf((an1[3] as Vector2).distance_to(mezzo) - 30.0) < 1.0, "il centro della parete curva non è scostato di 30")
+	verifica(ed.d3.case[ic].lati.size() == an1.size(), "pareti e angoli non corrispondono dopo la curva")
+	# Piani della stanza e vista del primo piano
+	ed.stanza_sel = ic
+	ed.piani_stanza(2)
+	verifica(ed._piani_stanza(ic) == 2, "«2 piani» non ha dato il primo piano")
+	ed.piano_ed = 1
+	verifica(ed._stanza_del_piano(ic), "la stanza a due piani non si vede al primo piano")
+	var nascoste := 0
+	for i in ed.d3.case.size():
+		if not ed._stanza_del_piano(i):
+			nascoste += 1
+	verifica(nascoste > 0, "al primo piano le stanze a un piano non spariscono")
+	ed.piano_ed = 0
+	ed.piani_stanza(1)
+	verifica(ed._piani_stanza(ic) == 1, "«1 piano» non ha tolto il primo piano")
+	# Linea di vista di prova: libera fra vicini in campo aperto, bloccata da un bosco in mezzo
+	ed._imposta_modo("los")
+	for hx in ["C3", "C4", "C5"]:
+		ed._esagono(hx)["t"] = "clear"
+		ed._esagono(hx)["q"] = 1
+		ed._esagono(hx).erase("ponte")
+	_tocca(ed, [_c("C3")])
+	_tocca(ed, [_c("C5")])
+	verifica(ed.los_a == "C3" and ed.los_b == "C5", "i due tocchi non mettono A e B")
+	verifica(bool(ed.los_esito.get("ok", false)), "vista libera non riconosciuta")
+	ed._esagono("C4")["t"] = "woods"
+	ed._calcola_los()
+	verifica(not bool(ed.los_esito.get("ok", true)) and str(ed.los_esito.get("dove", "")) == "C4", "il bosco in mezzo non blocca o il punto è sbagliato")
+	_tocca(ed, [_c("C5"), _c("C4")])
+	verifica(ed.los_b == "C4" and bool(ed.los_esito.get("ok", false)), "trascinare B non lo sposta")
+	ed._esagono("C4")["t"] = "clear"
 	ed._imposta_modo("terreno")
 
 ## Un esagono della mappa con quel tipo di terreno e quella quota.

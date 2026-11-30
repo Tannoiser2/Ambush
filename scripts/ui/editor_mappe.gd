@@ -34,7 +34,7 @@ const LATI := [
 ## Tipi dei muri curvi: diventano i lati degli esagoni che la curva attraversa.
 const TIPI_CURVA := [["wall", "Muro"], ["stonewall", "Muretto di pietra"], ["crest", "Cresta"], ["embankment", "Massicciata"]]
 const MODI := [["terreno", "Terreno"], ["quota", "Quote"], ["lati", "Lati"], ["curve", "Muri curvi"], ["ponti", "Ponti"],
-	["vegetazione", "Alberi"], ["edifici", "Edifici"], ["piani", "Piani e gallerie"]]
+	["vegetazione", "Alberi"], ["edifici", "Edifici"], ["piani", "Piani e gallerie"], ["los", "Linea di vista"]]
 const EDIF := ["stone_building", "wood_building"]
 ## Famiglie di terreno: spegnendone una i suoi esagoni spariscono e non si possono più toccare.
 const FAMIGLIE := [
@@ -50,9 +50,10 @@ const STRATI := [["terreno", "Colori"], ["quote", "Quote"], ["lati", "Lati"], ["
 	["alberi", "Alberi"], ["stanze", "Stanze 3D"], ["piani", "Piani"], ["gallerie", "Gallerie"]]
 ## Strato che serve a ogni modo (acceso d'ufficio) e strati mostrati con il modo se «Segui la modalità» è acceso.
 const STRATO_DEL_MODO := {"terreno": "terreno", "quota": "quote", "lati": "lati", "curve": "curve", "ponti": "ponti",
-	"vegetazione": "alberi", "edifici": "stanze", "piani": "piani"}
+	"vegetazione": "alberi", "edifici": "stanze", "piani": "piani", "los": "terreno"}
 const STRATI_DEL_MODO := {"terreno": ["terreno"], "quota": ["quote"], "lati": ["lati", "curve"], "curve": ["lati", "curve"],
-	"ponti": ["ponti"], "vegetazione": ["alberi"], "edifici": ["terreno", "stanze"], "piani": ["terreno", "piani", "gallerie"]}
+	"ponti": ["ponti"], "vegetazione": ["alberi"], "edifici": ["terreno", "stanze"], "piani": ["terreno", "piani", "gallerie"],
+	"los": ["terreno", "lati", "quote"]}
 const COLORI_PARETE := {"muro": Color(0.6, 0.08, 0.08), "finestra": Color(0.1, 0.85, 0.95), "porta": Color(0.2, 0.9, 0.25), "varco": Color(1, 1, 1, 0.8)}
 const COLORE_SEL := Color(0.25, 0.85, 1.0)
 
@@ -75,14 +76,75 @@ var attrezzo_ed := "sposta"
 var attrezzo_ponte := "metti"
 ## Piano su cui lavorano muri, finestre e porte: 0 terra, 1 primo piano (le pareti del piano di sopra stanno in «lati2»).
 var piano_ed := 0
+## Linea di vista di prova (modo «Linea di vista»): estremi, posture, esito del motore.
+var los_a := ""
+var los_b := ""
+var los_post_a := "standing"
+var los_post_b := "standing"
+var los_esito: Dictionary = {}
+var _los_presa := 0
+var _ter_los
+var _etichetta_los: Label
+## Parete che si sta curvando: {i, j, a, b, inizio}
+var _curva_parete: Dictionary = {}
 
 ## Le pareti del piano che si sta modificando; il primo piano nasce come copia del piano terra.
 func _lista_lati(st: Dictionary) -> Array:
 	if piano_ed == 1:
 		if not st.has("lati2"):
-			st["lati2"] = (st.lati as Array).duplicate(true)
+			st["lati2"] = _lati_primo_piano(st.lati)
 		return st.lati2
 	return st.lati
+
+## Pareti del primo piano quando non ne ha di sue: quelle del piano terra con finestre al posto delle porte (come in 3D).
+func _lati_primo_piano(lati: Array) -> Array:
+	var out: Array = []
+	for l in lati:
+		var segs: Array = []
+		for sg in l:
+			segs.append([sg[0], sg[1], "finestra" if str(sg[2]) == "porta" else sg[2]])
+		out.append(segs)
+	return out
+
+func _piani_stanza(i: int) -> int:
+	var n := 1
+	for h in d3.case[i].get("hex", []):
+		n = maxi(n, int(ter.esagoni.get(str(h), {}).get("piani", 1)))
+	return n
+
+## Lavorando sugli edifici al Primo piano contano solo le stanze che hanno un piano sopra: le altre spariscono.
+func _stanza_del_piano(i: int) -> bool:
+	return not (modo == "edifici" and piano_ed == 1) or _piani_stanza(i) > 1
+
+func _stanze_con_primo_piano() -> int:
+	var n := 0
+	for i in d3.case.size():
+		if _piani_stanza(i) > 1:
+			n += 1
+	return n
+
+## Dà 1 o 2 piani all'edificio della stanza scelta (campo «piani» dei suoi esagoni: vale per il gioco e per il 3D).
+func piani_stanza(n: int) -> void:
+	if stanza_sel < 0 or stanza_sel >= d3.case.size():
+		_dici("Scegli prima una stanza con Sposta.")
+		return
+	var lista: Array = []
+	for h in d3.case[stanza_sel].get("hex", []):
+		if str(ter.esagoni.get(str(h), {}).get("t", "")) in EDIF:
+			lista.append(str(h))
+	if lista.is_empty():
+		_dici("Gli esagoni di questa stanza non sono edificio: usa «Allinea esagoni».")
+		return
+	_inizia_tratto()
+	for h in lista:
+		if n > 1:
+			_esagono(h)["piani"] = n
+		else:
+			_esagono(h).erase("piani")
+	_fine_tratto()
+	_tavolozza()
+	_rid()
+	_dici("%s: %s." % [", ".join(lista), "un piano" if n == 1 else "%d piani" % n])
 var auto_vegetazione := true
 var mantieni_rettangolo := true
 var stanza_sel := -1
@@ -513,6 +575,9 @@ func _strato_modo_acceso() -> bool:
 # ------------------------------------------------------------------ dati
 func carica(l: String) -> void:
 	lettera = l
+	los_a = ""
+	los_b = ""
+	los_esito = {}
 	for i in scelta_mappa.item_count:
 		if str(scelta_mappa.get_item_metadata(i)) == l:
 			scelta_mappa.select(i)
@@ -879,7 +944,7 @@ func _tavolozza() -> void:
 		"edifici":
 			_titolo_tav("PLANIMETRIA DELLA STANZA")
 			var forma := [["sposta", "Sposta"], ["nuova", "Nuova stanza"], ["pianta", "Da edificio"], ["esagoni", "Esagoni"],
-				["angolo_piu", "Angolo +"], ["angolo_meno", "Angolo -"]]
+				["angolo_piu", "Angolo +"], ["angolo_meno", "Angolo -"], ["curva", "Curva parete"]]
 			var pareti := [["muro", "Muro"], ["finestra", "Finestra"], ["porta", "Porta"], ["apri", "Varco"]]
 			_scelte(forma, attrezzo_ed, func(v): attrezzo_ed = v; _tavolozza(); _rid())
 			_titolo_tav("PARETI: MURI, FINESTRE, PORTE")
@@ -892,6 +957,7 @@ func _tavolozza() -> void:
 				"esagoni": "Tocca un esagono per metterlo nell'edificio o toglierlo: è quello che usa il motore (bordo d'ottone).",
 				"angolo_piu": "Tocca una parete della stanza: nasce un angolo nuovo da trascinare con Sposta.",
 				"angolo_meno": "Tocca un angolo della stanza per toglierlo.",
+				"curva": "Premi su una parete e trascina: la parete si incurva seguendo il dito (in fuori o in dentro). Un tocco solo la incurva un poco in fuori. Poi puoi ritoccare i singoli angoli con Sposta.",
 				"muro": "Tocca lungo una parete: quel tratto diventa muro pieno (toglie finestre, porte e varchi).",
 				"finestra": "Tocca lungo una parete per aprirci una finestra (azzurra); toccala ancora per rimettere il muro.",
 				"porta": "Tocca lungo una parete per metterci una porta (verde); toccala ancora per rimettere il muro.",
@@ -901,12 +967,19 @@ func _tavolozza() -> void:
 			_spiega("Colori sulle pareti: rosso muro, azzurro finestra, verde porta, bianco varco. Si lavora sul piano scelto qui sotto.")
 			_titolo_tav("PIANO DELLE PARETI")
 			_scelte([["0", "Terra"], ["1", "Primo piano"]], str(piano_ed), func(v): piano_ed = int(v); _tavolozza(); _rid())
-			_spiega("Muri, finestre, porte e varchi si cambiano sul piano scelto: il primo piano (campanile, case a due piani) ha pareti sue e il piano terra non cambia. Sulla mappa si vedono quelle del piano scelto.")
+			if piano_ed == 1:
+				_spiega("Primo piano: si vedono e si toccano solo gli edifici che hanno un piano sopra, con le pareti del primo piano; il piano terra è nascosto e non cambia.")
+				if _stanze_con_primo_piano() == 0:
+					_spiega("Nessun edificio di questa mappa ha il primo piano: torna a Terra, scegli una stanza e premi «2 piani».").add_theme_color_override("font_color", Color(1, 0.6, 0.3))
+			else:
+				_spiega("Piano terra. Per dare un piano in più a un edificio scegli la stanza e premi «2 piani» qui sotto; poi le sue pareti si cambiano scegliendo Primo piano.")
 			_spunta("Angoli ad angolo retto (la stanza resta un rettangolo)", mantieni_rettangolo, func(v): mantieni_rettangolo = v)
 			_titolo_tav("STANZA SCELTA")
 			_azioni([["Pietra", func(): _materiale_stanza("pietra")], ["Legno", func(): _materiale_stanza("legno")],
 					["Ruota -", func(): _ruota_stanza(-2.0)], ["Ruota +", func(): _ruota_stanza(2.0)],
 					["Raddrizza", _raddrizza], ["Elimina", _elimina_stanza],
+					["1 piano", func(): piani_stanza(1), "L'edificio della stanza scelta torna a un solo piano"],
+					["2 piani", func(): piani_stanza(2), "L'edificio della stanza scelta prende il primo piano (in 3D diventa più alto)"],
 					["Allinea esagoni", allinea_esagoni, "Gli esagoni coperti dalla stanza diventano edificio, quelli rimasti fuori tornano liberi"]], 2)
 			_titolo_tav("DALLA SELEZIONE")
 			_etichetta_sel = _spiega("")
@@ -963,6 +1036,28 @@ func _tavolozza() -> void:
 					var es: Array = g.get("esagoni", [])
 					var s2 := _spiega("%d esagoni: %s\nIngressi: %s" % [es.size(), " ".join(es), ", ".join(g.get("ingressi", [])) if not (g.get("ingressi", []) as Array).is_empty() else "nessuno"])
 					s2.add_theme_color_override("font_color", Tema.KAKI)
+	if modo == "los":
+		_titolo_tav("LINEA DI VISTA")
+		_spiega("Tocca un esagono per il punto A e un altro per il punto B. Poi trascina A o B dove vuoi: la linea è verde se la vista è libera, rossa da dove viene bloccata, con una croce nel punto che la blocca. È il calcolo del gioco, con la mappa come è adesso nell'editor.")
+		var posture := [["standing", "In piedi"], ["crouching", "Accov."], ["prone", "A terra"]]
+		_titolo_tav("CHI GUARDA (A)")
+		_scelte(posture, los_post_a, func(v): los_post_a = v; _calcola_los(); _rid(), {}, 3)
+		_titolo_tav("CHI È GUARDATO (B)")
+		_scelte(posture, los_post_b, func(v): los_post_b = v; _calcola_los(); _rid(), {}, 3)
+		_azioni([["Scambia A e B", func():
+			var x := los_a
+			los_a = los_b
+			los_b = x
+			_calcola_los()
+			_rid()], ["Cancella", func():
+			los_a = ""
+			los_b = ""
+			_calcola_los()
+			_rid()]])
+		_titolo_tav("ESITO")
+		_etichetta_los = _spiega("")
+		_etichetta_los.add_theme_font_size_override("font_size", 15)
+		_calcola_los()
 	if modo in ["quota", "ponti", "vegetazione", "edifici", "piani"]:
 		_titolo_tav("TERRENI VISIBILI")
 		_lista_tipi(false)
@@ -1125,6 +1220,8 @@ func _disegna_attrezzi() -> void:
 	if sopra != "":
 		ci.draw_polyline(_chiuso(_poligono_hex(sopra)), Color.WHITE, 3.0)
 	match modo:
+		"los":
+			_disegna_los(ci)
 		"edifici":
 			_disegna_maniglie_stanza(ci)
 		"curve":
@@ -1310,6 +1407,8 @@ func _disegna_edifici(ci: CanvasItem) -> void:
 		var an := _angoli(st)
 		if _famiglie_spente > 0 and not (modo in ["edifici", "piani"]) and not an.is_empty() and not esagono_attivo(esagono_px(_centro_punti(an))):
 			continue
+		if not _stanza_del_piano(i):
+			continue
 		var pol := PackedVector2Array()
 		for p in an:
 			pol.append(_sc(p))
@@ -1321,7 +1420,9 @@ func _disegna_edifici(ci: CanvasItem) -> void:
 		for j in an.size():
 			var p: Vector2 = an[j]
 			var q: Vector2 = an[(j + 1) % an.size()]
-			var lista: Array = st.lati2 if (piano_ed == 1 and st.has("lati2")) else st.lati
+			var lista: Array = st.lati
+			if modo == "edifici" and piano_ed == 1:
+				lista = st.lati2 if st.has("lati2") else _lati_primo_piano(st.lati)
 			var segs: Array = lista[j] if j < lista.size() else [[0.0, 1.0, "muro"]]
 			for sg in segs:
 				var a := p.lerp(q, float(sg[0]))
@@ -1475,6 +1576,10 @@ func _input_tela(ev: InputEvent) -> void:
 ## Applica l'attrezzo nel punto p (pixel della mappa); «inizio» alla pressione, poi ad ogni movimento.
 func _applica(p: Vector2, inizio: bool) -> void:
 	var h := esagono_px(p)
+	if modo == "los":
+		_los(p, h, inizio)
+		_rid()
+		return
 	if not _strato_modo_acceso():
 		if inizio:
 			_dici("Lo strato di questo modo è spento: accendilo per modificare.")
@@ -2052,7 +2157,7 @@ func elimina_curva() -> void:
 # ------------------------------------------------------------------ edifici
 func _stanza_in(p: Vector2) -> int:
 	for i in range(d3.case.size() - 1, -1, -1):
-		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(_angoli(d3.case[i]))):
+		if _stanza_del_piano(i) and Geometry2D.is_point_in_polygon(p, PackedVector2Array(_angoli(d3.case[i]))):
 			return i
 	return -1
 
@@ -2061,7 +2166,7 @@ func _parete_vicina(p: Vector2, solo := -1) -> Array:
 	var migliore: Array = []
 	var dmin := 30.0 / maxf(zoom, 0.05) * 0.5 + 18.0
 	for i in d3.case.size():
-		if solo >= 0 and i != solo:
+		if (solo >= 0 and i != solo) or not _stanza_del_piano(i):
 			continue
 		var an := _angoli(d3.case[i])
 		for j in an.size():
@@ -2164,6 +2269,8 @@ func _edifici(p: Vector2, h: String, inizio: bool) -> void:
 				return
 			stanza_sel = int(pv[0])
 			aggiungi_angolo(stanza_sel, int(pv[1]), float(pv[2]))
+		"curva":
+			_curva_la_parete(p, inizio)
 		"angolo_meno":
 			if not inizio:
 				return
@@ -2206,6 +2313,171 @@ func _edifici(p: Vector2, h: String, inizio: bool) -> void:
 				return
 			lista[pv[1]] = _metti_tratto(lista[pv[1]], clampf(float(pv[2]) - largo / 2.0, 0.0, 1.0), clampf(float(pv[2]) + largo / 2.0, 0.0, 1.0), tipo)
 			_aggiorna_info()
+
+## Curva una parete: la divide in sei tratti (finestre e porte restano al loro posto) e sposta i nuovi angoli
+## lungo un arco; «freccia» è di quanto il centro si scosta dalla parete dritta (positivo verso l'esterno).
+const TRATTI_CURVA := 6
+
+func curva_parete(i: int, j: int, freccia: float) -> void:
+	var st: Dictionary = d3.case[i]
+	var an := _angoli(st)
+	var a: Vector2 = an[j]
+	var b: Vector2 = an[(j + 1) % an.size()]
+	for k in TRATTI_CURVA - 1:
+		aggiungi_angolo(i, j + k, 1.0 / float(TRATTI_CURVA - k))
+	_curva_parete = {"i": i, "j": j, "a": a, "b": b}
+	_piega_parete(freccia)
+
+func _normale_esterna(i: int, a: Vector2, b: Vector2) -> Vector2:
+	var n := (b - a).orthogonal().normalized()
+	var cen := _centro_punti(_angoli(d3.case[i]))
+	return n if n.dot((a + b) / 2.0 - cen) >= 0.0 else -n
+
+func _piega_parete(freccia: float) -> void:
+	if _curva_parete.is_empty():
+		return
+	var i := int(_curva_parete.i)
+	var j := int(_curva_parete.j)
+	var a: Vector2 = _curva_parete.a
+	var b: Vector2 = _curva_parete.b
+	var st: Dictionary = d3.case[i]
+	var an := _angoli(st)
+	var n: Vector2 = _curva_parete.get("n", Vector2.ZERO)
+	if n == Vector2.ZERO:
+		# la normale si decide una volta, con la parete ancora dritta
+		n = _normale_esterna(i, a, b)
+		_curva_parete["n"] = n
+	freccia = clampf(freccia, -a.distance_to(b) * 0.5, a.distance_to(b) * 0.5)
+	for k in range(1, TRATTI_CURVA):
+		var s := float(k) / float(TRATTI_CURVA)
+		an[j + k] = a.lerp(b, s) + n * freccia * 4.0 * s * (1.0 - s)
+	_imposta_angoli(st, an)
+
+func _curva_la_parete(p: Vector2, inizio: bool) -> void:
+	if inizio:
+		_curva_parete = {}
+		var pv := _parete_vicina(p, stanza_sel)
+		if pv.is_empty():
+			pv = _parete_vicina(p)
+		if pv.is_empty():
+			_dici("Premi su una parete di una stanza.")
+			return
+		stanza_sel = int(pv[0])
+		var an := _angoli(d3.case[stanza_sel])
+		var a: Vector2 = an[pv[1]]
+		var b: Vector2 = an[(int(pv[1]) + 1) % an.size()]
+		if a.distance_to(b) < 60.0:
+			_dici("Questa parete è troppo corta per curvarla.")
+			return
+		curva_parete(stanza_sel, int(pv[1]), a.distance_to(b) * 0.15)
+		_curva_parete["inizio"] = p
+		_dici("Parete curvata: trascina per decidere quanto.")
+		return
+	if _curva_parete.is_empty() or not _curva_parete.has("inizio"):
+		return
+	if _sc(p).distance_to(_sc(_curva_parete.inizio)) < 10.0:
+		return
+	var a: Vector2 = _curva_parete.a
+	var b: Vector2 = _curva_parete.b
+	var n: Vector2 = _curva_parete.n
+	_piega_parete((p - (a + b) / 2.0).dot(n))
+
+# ------------------------------------------------------------------ linea di vista di prova
+func _los(p: Vector2, h: String, inizio: bool) -> void:
+	if h == "":
+		return
+	if inizio:
+		if los_a == "":
+			los_a = h
+			_los_presa = 1
+		elif los_b == "":
+			los_b = h
+			_los_presa = 2
+		else:
+			var da := MappaScript.centro_tex(los_a).distance_to(p)
+			var db := MappaScript.centro_tex(los_b).distance_to(p)
+			_los_presa = 1 if da <= db else 2
+	if _los_presa == 1:
+		los_a = h
+	elif _los_presa == 2:
+		los_b = h
+	_calcola_los()
+
+## Chiede al motore la linea di vista tra A e B sulla mappa com'è adesso nell'editor.
+func _calcola_los() -> void:
+	los_esito = {}
+	var testo := "Tocca due esagoni."
+	if los_a != "" and los_b == "":
+		testo = "A in %s: tocca il secondo esagono." % los_a
+	elif los_a != "" and los_b != "":
+		if _ter_los == null or str(_ter_los.get_meta("lettera", "")) != lettera:
+			_ter_los = TerrenoScript.new("res://data/mappa_%s.json" % lettera)
+			_ter_los.set_meta("lettera", lettera)
+		_ter_los.esagoni = ter.esagoni
+		_ter_los.lati = ter.get("lati", {})
+		_ter_los.torri = {}
+		for hx in ter.esagoni:
+			var np := int(ter.esagoni[hx].get("piani", 1))
+			if np > 1:
+				_ter_los.torri[str(hx)] = np - 1
+		_ter_los._cache_los.clear()
+		los_esito = _ter_los.vista(los_a, los_b, los_post_a, los_post_b)
+		var dist := E.distanza(los_a, los_b)
+		if bool(los_esito.ok):
+			testo = "Da %s a %s (%d esagoni): VISTA LIBERA." % [los_a, los_b, dist]
+		else:
+			testo = "Da %s a %s (%d esagoni): VISTA BLOCCATA.\n%s." % [los_a, los_b, dist, _maiuscola(str(los_esito.motivo))]
+	if _etichetta_los != null and is_instance_valid(_etichetta_los):
+		_etichetta_los.text = testo
+		_etichetta_los.add_theme_color_override("font_color", Color(0.5, 1.0, 0.5) if bool(los_esito.get("ok", false)) else (Color(1.0, 0.5, 0.4) if not los_esito.is_empty() else Tema.KAKI_SPENTO))
+
+## Punto della mappa (pixel) in cui la vista si ferma: il centro dell'esagono o il mezzo del lato che la blocca.
+func _punto_blocco() -> Vector2:
+	var dove := str(los_esito.get("dove", ""))
+	if dove == "":
+		return MappaScript.centro_tex(los_b)
+	if dove.contains("|"):
+		var pp := dove.split("|")
+		return (MappaScript.centro_tex(pp[0]) + MappaScript.centro_tex(pp[1])) / 2.0
+	return MappaScript.centro_tex(dove)
+
+func _disegna_los(ci: CanvasItem) -> void:
+	if los_a == "":
+		return
+	var pa := _sc(MappaScript.centro_tex(los_a))
+	var verde := Color(0.2, 1.0, 0.3)
+	var rosso := Color(1.0, 0.2, 0.15)
+	if los_b != "":
+		var pb := _sc(MappaScript.centro_tex(los_b))
+		if bool(los_esito.get("ok", false)):
+			ci.draw_line(pa, pb, Color(0, 0, 0, 0.6), 8.0, true)
+			ci.draw_line(pa, pb, verde, 4.0, true)
+		else:
+			var dove := str(los_esito.get("dove", ""))
+			var pk := _sc(_punto_blocco())
+			# il punto di blocco proiettato sulla linea
+			var pl := Geometry2D.get_closest_point_to_segment(pk, pa, pb)
+			ci.draw_line(pa, pb, Color(0, 0, 0, 0.6), 8.0, true)
+			ci.draw_line(pa, pl, verde, 4.0, true)
+			ci.draw_dashed_line(pl, pb, rosso, 4.0, 14.0)
+			if dove != "" and not dove.contains("|"):
+				ci.draw_colored_polygon(_poligono_hex(dove), Color(rosso, 0.3))
+				ci.draw_polyline(_chiuso(_poligono_hex(dove, 0.95)), rosso, 4.0)
+			elif dove.contains("|"):
+				var pp := dove.split("|")
+				var m := (pk - _sc(MappaScript.centro_tex(pp[0]))).orthogonal().normalized() * RAGGIO * zoom * 0.5
+				ci.draw_line(pk - m, pk + m, rosso, 9.0)
+			var r := maxf(10.0, RAGGIO * zoom * 0.22)
+			ci.draw_line(pl + Vector2(-r, -r), pl + Vector2(r, r), Color.BLACK, 9.0)
+			ci.draw_line(pl + Vector2(-r, r), pl + Vector2(r, -r), Color.BLACK, 9.0)
+			ci.draw_line(pl + Vector2(-r, -r), pl + Vector2(r, r), rosso, 5.0)
+			ci.draw_line(pl + Vector2(-r, r), pl + Vector2(r, -r), rosso, 5.0)
+		ci.draw_circle(pb, 15.0, Color.BLACK)
+		ci.draw_circle(pb, 12.0, Color.WHITE)
+		_testo_centrato(ci, pb, "B", 16, Color.BLACK)
+	ci.draw_circle(pa, 15.0, Color.BLACK)
+	ci.draw_circle(pa, 12.0, Color(1.0, 0.85, 0.1))
+	_testo_centrato(ci, pa, "A", 16, Color.BLACK)
 
 ## Tratto della parete (lista di [da, a, tipo]) che contiene la posizione t (0–1).
 func _tratto_a(segs: Array, t: float) -> Array:

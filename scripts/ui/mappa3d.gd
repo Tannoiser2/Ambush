@@ -225,6 +225,59 @@ func _maschera(p: Vector2, canale: int) -> float:
 	var d: float = maschere.get_pixel(x0 + 1, y0 + 1)[canale]
 	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
 
+## Livello del pavimento di ogni stanza (indice della stanza → altezza), deciso spianando il terreno.
+var _base_case := {}
+
+## Sotto ogni edificio il terreno è piano, al livello dei suoi esagoni (quello più frequente): le colline vicine non
+## salgono dentro i muri e la casa non «sprofonda». Intorno alla pianta il terreno si raccorda in una sessantina di pixel.
+## Dove passa l'acqua il letto resta com'è (ci pensa la fondazione dei muri).
+func _spiana_edifici(acqua: PackedFloat32Array) -> void:
+	_base_case.clear()
+	var d: Dictionary = DM.leggi("mappa_%s_3d" % lettera)
+	var t: Terreno = mappa2d.partita.terreno
+	var raccordo := 60.0
+	var indice := 0
+	for st in d.get("case", []):
+		indice += 1
+		var pol := PackedVector2Array()
+		for q in st.angoli:
+			pol.append(Vector2(float(q[0]), float(q[1])))
+		if pol.size() < 3:
+			continue
+		var conta := {}
+		for h in st.get("hex", []):
+			if E.valido(str(h)):
+				var q := t.quota(str(h))
+				conta[q] = int(conta.get(q, 0)) + 1
+		if conta.is_empty():
+			continue
+		var quota := 99
+		for q in conta:
+			if int(conta[q]) > int(conta.get(quota, 0)) or (int(conta[q]) == int(conta.get(quota, 0)) and int(q) < quota):
+				quota = int(q)
+		var base := (float(quota) - 1.0) * LIVELLO
+		_base_case[indice] = base
+		var r := Rect2(pol[0], Vector2.ZERO)
+		for p in pol:
+			r = r.expand(p)
+		r = r.grow(raccordo)
+		for j in range(maxi(0, int(r.position.y / PASSO_GRIGLIA)), mini(gh - 1, int(r.end.y / PASSO_GRIGLIA) + 1) + 1):
+			for i in range(maxi(0, int(r.position.x / PASSO_GRIGLIA)), mini(gw - 1, int(r.end.x / PASSO_GRIGLIA) + 1) + 1):
+				var k := j * gw + i
+				if acqua[k] > 0.3:
+					continue
+				var p := Vector2(i * PASSO_GRIGLIA, j * PASSO_GRIGLIA)
+				var w := 1.0
+				if not Geometry2D.is_point_in_polygon(p, pol):
+					var dmin := 1e9
+					for n in pol.size():
+						dmin = minf(dmin, p.distance_to(Geometry2D.get_closest_point_to_segment(p, pol[n], pol[(n + 1) % pol.size()])))
+					if dmin >= raccordo:
+						continue
+					# i primi 24 pixel fuori dai muri restano piani, poi il raccordo
+					w = 1.0 - smoothstep(24.0, raccordo, dmin)
+				alt[k] = lerpf(alt[k], base, w)
+
 func _costruisci_rilievo() -> void:
 	var percorso_m := "res://assets/maps/mappa_%s_maschere.png" % lettera
 	maschere = null
@@ -258,6 +311,7 @@ func _costruisci_rilievo() -> void:
 			y -= 0.2 * smoothstep(0.05, 0.6, a)
 			y += 0.045 * c
 			alt[j * gw + i] = y
+	_spiana_edifici(acqua)
 	_argini()
 	# Mesh del terreno
 	var v := PackedVector3Array()
@@ -1410,8 +1464,11 @@ func _stanza(padre: Node3D, st: Dictionary, angoli: Array, pietra: bool, piani: 
 	# il pavimento sta al livello degli esagoni dell'edificio (il più basso, se sono a quote diverse):
 	# non segue il terreno che scende verso un ruscello o una gola sotto i bordi della pianta
 	var base := altezza_px(centro)
-	for h in st.hex:
-		base = minf(base, altezza_px(centro_px(str(h))))
+	if _base_case.has(indice):
+		base = float(_base_case[indice])
+	else:
+		for h in st.hex:
+			base = minf(base, altezza_px(centro_px(str(h))))
 	base -= 0.05
 	# il verso dei vertici decide da che parte è l'interno
 	var rng := RandomNumberGenerator.new()
