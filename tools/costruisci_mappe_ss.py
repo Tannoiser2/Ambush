@@ -4,6 +4,8 @@
 Nomi come nel libretto (nel salvataggio di Tabletop Simulator G e H sono scambiati):
   H = mezza mappa del lago (righe 1–9, più la riga 10 delle colonne A, C, E, …), si posa su F in alto;
   G = mezza mappa del fiume e della scarpata (il resto), si posa su F in basso.
+Nella G+H la mezza mappa H è posata sopra la G: il suo bordo è dritto e passa per i centri degli esagoni della
+riga 10 delle colonne B, D, F, …; nelle immagini tutto quello che sta sopra quella linea viene dalla H.
 Combinazioni usate dalle missioni: F (20, 23), F+H «fh» (19, 22), F+G «fg» (21), G+H «gh» (24).
 Il terreno viene dalla classificazione per colore corretta a vista (tools/mappe_ss, tools/terreno_ss.json).
 Uso: python3 tools/costruisci_mappe_ss.py [<map_F.jpg> <map_F_con_H.jpg(TTS «F w/G»)> <map_F_con_G.jpg(TTS «F w/H»)>]"""
@@ -24,6 +26,10 @@ GRIGLIE = {
     "fh": {"x0": 118.7761748966599, "dx": 111.07591354681587, "y0": 110.38971154441865, "dy": 128.92873395564413},
     "fg": {"x0": 118.13558378991509, "dx": 111.07897402243356, "y0": 113.23899007446867, "dy": 128.62094925931086},
 }
+
+
+# riga dei pixel del bordo dritto della mezza mappa H (centri della riga 10 nelle colonne B, D, F, …)
+BORDO_H = round(ORIG[1] + 9.5 * PASSO[1])
 
 
 def in_h(h):
@@ -59,9 +65,8 @@ def immagini(f, fh, fg):
     out = {"f": porta(Image.open(f).convert("RGB"), GRIGLIE["f"]),
            "fh": porta(Image.open(fh).convert("RGB"), GRIGLIE["fh"]),
            "fg": porta(Image.open(fg).convert("RGB"), GRIGLIE["fg"])}
-    m = maschera_h()
     gh = np.asarray(out["fg"]).copy()
-    gh[m] = np.asarray(out["fh"])[m]
+    gh[:BORDO_H] = np.asarray(out["fh"])[:BORDO_H]
     out["gh"] = Image.fromarray(gh)
     for k, im in out.items():
         im.save(R / "assets/maps" / f"mappa_{k}.jpg", quality=88)
@@ -79,7 +84,7 @@ def realistiche(fh_real, fg_real):
     m = maschera_h()
     fh = np.asarray(out["fh"]); fg = np.asarray(out["fg"])
     f = fh.copy(); f[m] = fg[m]          # F: dalla FG la parte di F (in alto), dalla FH la parte di F (in basso)
-    gh = fg.copy(); gh[m] = fh[m]        # G+H: H (il lago) in alto dalla FH, G in basso dalla FG
+    gh = fg.copy(); gh[:BORDO_H] = fh[:BORDO_H]   # G+H: H (il lago) posata sopra la G, bordo dritto
     out["f"] = Image.fromarray(f); out["gh"] = Image.fromarray(gh)
     for k, im in out.items():
         im.save(R / "assets/maps" / f"mappa_{k}_realistica.jpg", quality=88)
