@@ -10,6 +10,7 @@ const MappaScript = preload("res://scripts/ui/mappa.gd")
 const PistaScript = preload("res://scripts/ui/pista.gd")
 const FasiScript = preload("res://scripts/ui/fasi.gd")
 const TabellaScript = preload("res://scripts/ui/tabella_carta.gd")
+const TutorialScript = preload("res://scripts/ui/tutorial.gd")
 const ULTIMA := "user://ambush_ultima.json"
 const PREFERENZE := "user://ambush_preferenze.json"
 
@@ -94,6 +95,8 @@ var _bersagli_menu: Array = []
 var titolo_missione_l: Label
 var sottotitolo_l: Label
 var _ultimo_esito := ""
+var _barra_pc: Control
+var tutorial: Control
 
 func _ready() -> void:
 	theme = Tema.tema()
@@ -143,6 +146,7 @@ func _costruisci() -> void:
 	corpo.add_child(_colonna_centrale())
 	corpo.add_child(_colonna_destra())
 	_costruisci_overlay()
+	_costruisci_tutorial()
 
 func _barra_superiore() -> Control:
 	var pc := PanelContainer.new()
@@ -188,6 +192,7 @@ func _barra_superiore() -> Control:
 	hb.add_child(Tema.bottone("Grafica", _mostra_grafica, "Mappa originale o realistica, pedine originali o ridisegnate, raggio di comando"))
 	hb.add_child(Tema.bottone("Legenda", _mostra_legenda))
 	hb.add_child(Tema.bottone("Nuova partita", _chiedi_nuova))
+	_barra_pc = pc
 	return pc
 
 func _badge(contenitore: Control, testo: String) -> Label:
@@ -1065,9 +1070,11 @@ func _aggiorna_azioni() -> void:
 		aiuto_azioni.text = "Totale %d PV: %s." % [int(s.fine.get("totale", 0)), "vittoria" if s.fine.get("vinta", false) else "sconfitta"]
 		_b("Resoconto finale", _mostra_fine)
 		_b("Nuova partita", _chiedi_nuova)
+		_tut_fase.call_deferred()
 		return
 	if s.fase == "schieramento":
 		_azioni_schieramento()
+		_tut_fase.call_deferred()
 		return
 	if s.pausa != "":
 		# Si arriva qui solo riprendendo una partita salvata a metà di una sequenza.
@@ -1130,6 +1137,7 @@ func _aggiorna_azioni() -> void:
 	_azioni_missione()
 	if _ultimo_esito != "":
 		aiuto_azioni.text = _ultimo_esito + "\n" + aiuto_azioni.text
+	_tut_fase.call_deferred()
 
 ## CHI AGISCE per gli americani: carta nello stile di quelle tedesche (immagine sopra, caratteristiche sotto).
 ## Quando tocca a un soldato o a un tedesco, la mappa si centra su di lui (una volta per ogni suo turno).
@@ -1719,6 +1727,7 @@ func _imposta_modo(a: Dictionary, m: String) -> void:
 			"scialuppa": "SCIALUPPA: tocca l’esagono di terra adiacente in cui portarla (verde); nei Round fino a 2 esagoni."}
 		aiuto_azioni.text = testi.get(modo, "")
 		aiuto_azioni.add_theme_color_override("font_color", Color("f2d98c"))
+		_tut_modo(modo)
 		if modo in ["mirato", "rapido"] and mappa.etichette.is_empty():
 			aiuto_azioni.text += " Nessun bersaglio in vista con quest’arma."
 		_gruppo_box = null
@@ -1888,6 +1897,10 @@ func _sopra_mappa(h: String) -> void:
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if tutorial != null and tutorial.aperto() and not finestra.visible and ev.keycode in [KEY_ESCAPE, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			tutorial.tasto(ev.keycode == KEY_ESCAPE)
+			get_viewport().set_input_as_handled()
+			return
 		if ev.keycode == KEY_ESCAPE:
 			if finestra.visible:
 				_chiudi_finestra()
@@ -2098,6 +2111,10 @@ func _riproduci(ripetizione := false) -> void:
 			mappa.centra_su(str(gt.get("hex", "")))
 		_aggiorna_pannelli()
 		_render_rapporto(true)
+		if not ripetizione and not _salta_tutto and _tut_attivo() and tutorial.lezione(_tut_passo(ps)):
+			await _attendi_lezione()
+			if gen != _gen:
+				return
 		if not _salta_tutto and ps.tipo != "comando":
 			await _attendi(0.35 / mappa.velocita)
 		for v in ps.voci:
@@ -2119,6 +2136,12 @@ func _riproduci(ripetizione := false) -> void:
 				_scheda_riga(v)
 				_mostrate += 1
 				_render_rapporto(true)
+				if not ripetizione and not _salta_tutto and _tut_attivo():
+					for id_lez in _tut_voce(v).split(",", false):
+						if tutorial.lezione(id_lez):
+							await _attendi_lezione()
+							if gen != _gen:
+								return
 				if not _salta_tutto and not _salta_passo:
 					await _attendi(_durata_riga(v))
 		if gen != _gen:
@@ -2638,6 +2661,8 @@ func _mostra_regole() -> void:
 	vb.add_child(sc)
 	var bb := HBoxContainer.new()
 	bb.alignment = BoxContainer.ALIGNMENT_END
+	bb.add_theme_constant_override("separation", 8)
+	bb.add_child(Tema.bottone("Manuale completo", func(): _chiudi_finestra(); tutorial.mostra_indice(), "Tutte le regole spiegate, capitolo per capitolo"))
 	bb.add_child(Tema.bottone("Chiudi", func(): _chiudi_finestra(); if pagina_missioni == null and p.s.cronaca.size() <= 3: _mostra_briefing(false)))
 	vb.add_child(bb)
 	_apri_finestra(vb, 860)
@@ -3180,6 +3205,14 @@ func _mostra_missione_scelta(n: int) -> void:
 		_ordine_missione(_colonna_descrizione, m, n, 0.0)
 		var salvata := FileAccess.file_exists(_file_salvataggio(n)) and not _leggi_salvataggio(n).is_empty()
 		_bottoni_missione.add_child(Tema.bottone("Regole in breve", _mostra_regole))
+		if n == 1:
+			var tut := Tema.bottone("Tutorial", func():
+				if salvata:
+					_conferma("Cominciare il tutorial?", "Il tutorial gioca la missione 1 da capo, spiegando le regole mentre succedono. La partita salvata della missione 1 andrà persa.", _avvia_tutorial)
+				else:
+					_avvia_tutorial(), "Impara a giocare: la missione 1 con le regole spiegate passo per passo")
+			tut.add_theme_color_override("font_color", Tema.OTTONE)
+			_bottoni_missione.add_child(tut)
 		if salvata:
 			_bottoni_missione.add_child(Tema.bottone("Ricomincia", func(): _conferma("Ricominciare la missione?", "La partita salvata della missione %d andrà persa." % n, func(): _chiudi_finestra(); _avvia_missione(n, false, false))))
 			var rip := Tema.bottone("Riprendi la partita", func(): _chiudi_finestra(); _avvia_missione(n, true, false))
@@ -3491,3 +3524,135 @@ func _mostra_legenda() -> void:
 	bb.add_child(Tema.bottone("Chiudi", _chiudi_finestra))
 	vb.add_child(bb)
 	_apri_finestra(vb, 860)
+
+# =================================================================== tutorial
+## Il tutorial della missione 1: lezioni che si aprono al momento giusto e il manuale completo.
+func _costruisci_tutorial() -> void:
+	tutorial = TutorialScript.new()
+	add_child(tutorial)
+	tutorial.zona = _tut_zona
+	tutorial.area = func() -> Rect2: return mappa.get_global_rect()
+	tutorial.apri_finestra = func(c: Control, w: float): _apri_finestra(c, w)
+	tutorial.chiudi_finestra = _chiudi_finestra
+	tutorial.chiuso.connect(func(): _tut_fase.call_deferred())
+	tutorial.stato = func() -> Dictionary:
+		if p == null or p.s.is_empty() or not (p.s.get("tutorial", null) is Dictionary):
+			return {}
+		return p.s.tutorial
+
+func _tut_zona(nome: String) -> Rect2:
+	var c: Control = null
+	match nome:
+		"barra": c = _barra_pc
+		"squadra": c = lista_squadra.get_parent() as Control
+		"mappa": c = mappa
+		"pista": c = pista.get_parent().get_parent() as Control
+		"obiettivi": c = obiettivi_box.get_parent().get_parent() as Control
+		"rapporto": c = rapporto.get_parent().get_parent() as Control
+		"azioni": c = box_comandi.get_parent() as Control
+		"scheda": c = (box_scheda if box_scheda.visible else box_comandi.get_parent()) as Control
+	if c == null or not is_instance_valid(c) or not c.is_visible_in_tree():
+		return Rect2()
+	return c.get_global_rect()
+
+func _tut_attivo() -> bool:
+	return tutorial != null and tutorial.attivo()
+
+## Missione 1 con il tutorial: una partita nuova in modo passo passo.
+func _avvia_tutorial() -> void:
+	_chiudi_finestra()
+	_avvia_missione(1, false, false)
+	p.s["tutorial"] = {"viste": [], "auto": true}
+	if automatico:
+		automatico = false
+		_aggiorna_bottoni_scheda()
+	_salva()
+	_aggiorna_tutto()
+
+## Aspetta che il giocatore chiuda la lezione, tenendo vivo il controllo della riproduzione.
+func _attendi_lezione() -> void:
+	while tutorial.bloccante():
+		_battito = Time.get_ticks_msec()
+		await get_tree().process_frame
+
+## Lezione legata a un passo della riproduzione (una fase del Round, il turno di un tedesco…).
+func _tut_passo(ps: Dictionary) -> String:
+	match str(ps.get("tipo", "")):
+		"attivazione": return "attivazione"
+		"consapevolezza": return "consapevolezza"
+		"iniziativa": return "iniziativa"
+		"tedesco": return "tedeschi"
+		"evento": return "eventi"
+		"condizione": return "condizione"
+	return ""
+
+## Lezione legata a una riga del rapporto (un dado, un paragrafo, un danno…).
+func _tut_voce(v: Dictionary) -> String:
+	var x := str(v.get("x", ""))
+	match str(v.get("t", "")):
+		"par":
+			return "paragrafi"
+		"condizione":
+			return "condizione"
+		"fine":
+			return "punti_vittoria,fine_missione"
+		"round":
+			if x.begins_with("Iniziano i Round"):
+				return "round"
+			if x.contains("riprendono le Operazioni"):
+				return "fine_round,punti_vittoria"
+		"danno":
+			if x.contains("è FERITO") or x.contains("è INCAPACITATO") or x.contains("è UCCISO"):
+				return "danni"
+			if x.contains("in preda al panico"):
+				return "panico"
+		"info":
+			if x.begins_with("Turni:") and x.contains("panico"):
+				return "panico"
+		"dado":
+			var prefissi := [["Controllo di percezione", "percezione"], ["Controllo Evento", "eventi"], ["Controllo di attivazione", "attivazione"],
+				["Iniziativa:", "iniziativa"], ["Nuovo numero d’azione tedesco", "tedeschi"], ["Per colpire:", "tiro"], ["Danno:", "danni"],
+				["Raffica:", "raffica"], ["Lancio:", "granate"], ["Assalto:", "assalto"], ["Trascinamento", "danni"]]
+			for pr in prefissi:
+				if x.begins_with(pr[0]):
+					return pr[1]
+			if x.contains("si inceppa") or x.contains("disinceppa"):
+				return "inceppamento"
+			if x.contains("consumato un caricatore"):
+				return "munizioni"
+	return ""
+
+## Lezioni dei momenti in cui decide il giocatore: lo schieramento, le Operazioni, il suo turno.
+func _tut_fase() -> void:
+	if not _tut_attivo() or riproducendo or tutorial.aperto() or finestra.visible:
+		return
+	var s := p.s
+	if s.fase == "fine":
+		if not tutorial.lezione("punti_vittoria"):
+			tutorial.lezione("fine_missione")
+	elif s.fase == "schieramento":
+		tutorial.lezione("benvenuto")
+	elif s.fase == "operazioni" and s.pausa == "":
+		tutorial.lezione("operazioni")
+	elif p.fase_round() and not selezione.is_empty():
+		var a := p.u(selezione[0])
+		if a.is_empty() or p.puo_agire(a, true) != "":
+			return
+		if tutorial.lezione("tuo_turno"):
+			return
+		for arma in a.get("armi", []):
+			var tipo := str(arma.get("tipo", ""))
+			if tipo == "bazooka" and tutorial.lezione("bazooka"):
+				return
+			if tipo == "satchel" and tutorial.lezione("cariche"):
+				return
+
+## Lezione quando il giocatore sceglie di sparare o lanciare.
+func _tut_modo(m: String) -> void:
+	if not _tut_attivo() or riproducendo:
+		return
+	match m:
+		"mirato", "rapido": tutorial.lezione("tiro")
+		"granata": tutorial.lezione("granate")
+		"satchel": tutorial.lezione("cariche")
+		"trascina": tutorial.lezione("danni")
