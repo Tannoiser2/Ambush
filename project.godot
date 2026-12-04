@@ -23,3 +23,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.11, 0.12, 0.09, 1)
 textures/vram_compression/import_etc2_astc=true
 textures/canvas_textures/default_texture_filter=3
+
+[autoload]
+
+ToccoTesto="*res://scripts/tocco_testo.gd"
