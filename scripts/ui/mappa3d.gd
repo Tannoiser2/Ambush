@@ -1947,6 +1947,7 @@ func _materiale_soldato(chiave: String) -> StandardMaterial3D:
 	return m
 
 const SCALA_FIGURE := 1.4
+const Soldato3D = preload("res://scripts/ui/soldato3d.gd")
 
 func _crea_figura(id: String) -> Node3D:
 	var n := Node3D.new()
@@ -2073,7 +2074,25 @@ func _aggiorna_pedine() -> void:
 				if nome == "de_pzf":
 					nome = "de_fucile_acc"
 		_paracadute(fig, str(id), x)
+		# soldato animato (personaggio Mixamo con l’arma in mano); il cane resta una miniatura
+		var sa = fig.get_node_or_null("animato")
+		if nome != "mz:cane":
+			var arma_v: String = Soldato3D.arma_per(x)
+			var chiave := str(x.lato) + ":" + arma_v
+			if sa == null or str(sa.get_meta("chiave", "")) != chiave:
+				if sa != null:
+					sa.free()
+				sa = Soldato3D.new()
+				sa.name = "animato"
+				sa.set_meta("chiave", chiave)
+				sa.set_meta("nuovo", true)
+				fig.add_child(sa)
+				sa.prepara(str(x.lato), arma_v)
+		elif sa != null:
+			sa.queue_free()
+			sa = null
 		var corpo: MeshInstance3D = fig.get_node("corpo")
+		corpo.visible = sa == null
 		var morto := str(x.stato) == "morto"
 		# caduta: chi muore si accascia all’indietro con la sua ultima posa da vivo, poi resta il modello a terra
 		var caduta := 1.0
@@ -2093,10 +2112,11 @@ func _aggiorna_pedine() -> void:
 		if corpo.get_meta("modello", "") != nome:
 			var prima: String = corpo.get_meta("modello", "")
 			# cambio di posa: la posa vecchia sfuma mentre compare quella nuova (non per chi muore: quello cade)
-			if prima != "" and not morto and corpo.mesh != null:
+			if prima != "" and not morto and corpo.mesh != null and sa == null:
 				_fantasma_posa(fig, corpo)
 				fig.set_meta("cambio_t", t_ora)
-			corpo.mesh = _mesh_mezzo(nome.substr(3)) if nome.begins_with("mz:") else _mesh_soldato(nome)
+			# con il soldato animato la vecchia miniatura non serve: non la si carica nemmeno
+			corpo.mesh = null if sa != null else (_mesh_mezzo(nome.substr(3)) if nome.begins_with("mz:") else _mesh_soldato(nome))
 			corpo.set_meta("modello", nome)
 		# mitragliatrice su treppiede davanti a chi la serve da accovacciato o prono
 		var tre: MeshInstance3D = fig.get_node_or_null("treppiede")
@@ -2160,10 +2180,52 @@ func _aggiorna_pedine() -> void:
 		if fig.has_meta("cambio_t"):
 			sfuma = 1.0 - clampf((t_ora - float(fig.get_meta("cambio_t"))) / 0.3, 0.0, 1.0)
 		corpo.transparency = maxf(0.55 if sotto_ss else 0.0, sfuma)
+		if sa != null:
+			var cp: Dictionary = mappa2d.colpi.get(id, {})
+			var alle_spalle := false
+			if str(cp.get("da", "")) != "" and E.valido(str(cp.da)):
+				var verso_tiratore := centro_px(str(cp.da)) - pos2
+				alle_spalle = verso_tiratore.length() > 1.0 and verso_tiratore.normalized().dot(Vector2(avanti.x, avanti.z)) < -0.3
+			var in_moto := false
+			if mappa2d.mobili.has(id):
+				var mv2: Dictionary = mappa2d.mobili[id]
+				in_moto = (t_ora - float(mv2.t0)) < float(mv2.dur)
+			sa.aggiorna({
+				"postura": {"prone": "prono", "crouching": "acc"}.get(str(x.get("postura", "standing")), "piedi"),
+				"morto": morto, "incapacitato": str(x.stato) == "incapacitato",
+				"muove": in_moto, "seduto": ang_mezzo != INF, "resa": str(x.stato) in ["catturato", "arreso"],
+				"sparo": float(mappa2d.spari.get(id, -1.0)), "lancio": float(mappa2d.lanci.get(id, -1.0)), "colpo": float(cp.get("t", -1.0)),
+				"alle_spalle": alle_spalle, "nuovo": sa.has_meta("nuovo"), "ora": t_ora, "velocita": float(mappa2d.velocita),
+			})
+			sa.remove_meta("nuovo")
+			sa.rotation.y = yaw
+			sa.position = -avanti * 0.035 * rinculo if sa.rinculo_procedurale else Vector3.ZERO
+			if in_acqua_ss:
+				sa.position.y = -0.12 if sotto_ss else -0.27
+			sa.trasparenza(0.55 if sotto_ss else 0.0)
 		var base: MeshInstance3D = fig.get_node("base")
 		var sel: bool = mappa2d.vista == null and id in mappa2d.selezionati
 		var turno: bool = id in di_turno
 		base.material_override = _materiale_soldato("sel" if sel else ("turno" if turno else str(x.lato) + "_base"))
+		# soldati animati: niente basetta, solo un anello a terra per chi è selezionato o di turno
+		base.visible = sa == null
+		var anello: MeshInstance3D = fig.get_node_or_null("anello")
+		if sa != null and anello == null:
+			anello = MeshInstance3D.new()
+			anello.name = "anello"
+			var tor := TorusMesh.new()
+			tor.inner_radius = 0.15
+			tor.outer_radius = 0.18
+			tor.rings = 24
+			tor.ring_segments = 6
+			anello.mesh = tor
+			anello.scale = Vector3(1, 0.15, 1)
+			anello.position.y = 0.01
+			anello.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fig.add_child(anello)
+		if anello != null:
+			anello.visible = sa != null and (sel or turno)
+			anello.material_override = _materiale_soldato("sel" if sel else "turno")
 		var et: Label3D = fig.get_node("etichetta")
 		var testo := str(x.get("lettera", id))
 		if str(x.lato) == "de" and x.has("num"):

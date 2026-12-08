@@ -72,6 +72,9 @@ var senza_pedine := false
 var direzioni: Dictionary = {}
 ## Istante (in _t) dell’ultimo tiro o lancio di ciascun soldato: la vista 3D ci aggancia il rinculo.
 var spari: Dictionary = {}
+## Per i soldati animati della vista 3D: istante dell’ultimo lancio e dell’ultimo colpo subito (con l’esagono di chi l’ha sparato).
+var lanci: Dictionary = {}
+var colpi: Dictionary = {}
 ## Missione 4: soldati in discesa col paracadute: id -> {"passo": n, "atterra": t0 o -1}
 var paracadutisti: Dictionary = {}
 ## Vista 3D (scripts/ui/mappa3d.gd), creata la prima volta che si passa al 3D.
@@ -757,6 +760,7 @@ func anima(ev: Dictionary) -> float:
 				direzioni[str(ev.id)] = [ev.da, ev.a]
 			if ev.has("id"):
 				spari[str(ev.id)] = _t
+				lanci[str(ev.id)] = _t
 		"atterra":
 			dur = 1.1
 			if paracadutisti.has(str(ev.id)):
@@ -775,9 +779,11 @@ func anima(ev: Dictionary) -> float:
 			ev.a = x.get("hex", partita.u(ev.id).get("hex", ""))
 			if ev.a != "":
 				assicura_visibili([ev.a])
+			colpi[str(ev.id)] = {"t": _t, "da": "", "tipo": str(ev.get("tipo", ""))}
 			for j in range(segni.size() - 1, -1, -1):
 				var sg: Dictionary = segni[j]
 				if sg.passo == passo_corrente and sg.bersaglio == ev.id and sg.esito == "colpito":
+					colpi[str(ev.id)].da = str(sg.get("da", ""))
 					sg.testo = "COLPITO: " + {"panico": "PANICO", "spavento": "SOLO SPAVENTO", "ferito": "FERITO", "incapacitato": "INCAPACITATO", "ucciso": "UCCISO"}.get(ev.tipo, str(ev.tipo).to_upper())
 					break
 		"compare":
