@@ -52,6 +52,7 @@ var distanza := 14.0
 var _tween: Tween
 
 # input
+var tocco := ToccoMappa.new()
 var _tocchi := {}
 var _prec_dist := 0.0
 var _prec_ang := 0.0
@@ -2790,36 +2791,26 @@ func _imposta_sopra(h: String) -> void:
 		mappa2d.esagono_sopra.emit(h)
 
 func _gui_input(ev: InputEvent) -> void:
-	if ev is InputEventScreenTouch:
-		var st := ev as InputEventScreenTouch
-		if st.pressed:
-			_tocchi[st.index] = st.position
-		else:
-			_tocchi.erase(st.index)
-		if _tocchi.size() >= 2:
-			_multi = true
-			_misura_due_dita()
+	# dita (iPad): un dito sposta, due dita pizzicano, ruotano come le dita e, salendo o scendendo insieme,
+	# inclinano la vista; dopo un gesto a due dita il dito rimasto non sposta finché non si alzano tutte
+	var g := tocco.evento(ev)
+	if not g.is_empty():
+		if g["clic"]:
+			_clic_esagono(g["centro"])
+		if g["dita"] >= 2 or g["sposta"] != Vector2.ZERO:
+			if _tween != null and _tween.is_valid():
+				_tween.kill()
+			distanza /= g["zoom"]
+			imbardata += g["ruota"]               # la mappa gira come le dita
+			beccheggio += g["inclina"] * 0.23     # due dita che salgono: vista più radente (0.004 rad per pixel)
+			_sposta(g["sposta"])
 		accept_event()
-	elif ev is InputEventScreenDrag:
-		var sd := ev as InputEventScreenDrag
-		_tocchi[sd.index] = sd.position
-		if _tocchi.size() >= 2:
-			var k := _tocchi.keys()
-			var a: Vector2 = _tocchi[k[0]]
-			var b: Vector2 = _tocchi[k[1]]
-			var dd := a.distance_to(b)
-			var ang := (b - a).angle()
-			var cc := (a + b) / 2.0
-			if _prec_dist > 1.0 and dd > 1.0:
-				distanza *= _prec_dist / dd
-				imbardata -= wrapf(ang - _prec_ang, -PI, PI)
-				beccheggio += (cc.y - _prec_centro.y) * 0.25
-				_aggiorna_camera()
-			_prec_dist = dd
-			_prec_ang = ang
-			_prec_centro = cc
+		return
+	# eventi del mouse simulati dal tocco: il tocco è già gestito sopra
+	if ToccoMappa.mouse_finto(ev):
 		accept_event()
-	elif ev is InputEventMouseButton:
+		return
+	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			zoom_a(1.12)
@@ -2836,10 +2827,7 @@ func _gui_input(ev: InputEvent) -> void:
 					_multi = false
 			else:
 				if _premuto and not _trascinato and not _multi:
-					var h := _raggio_esagono(mb.position)
-					if h != "":
-						_imposta_sopra(h)
-						mappa2d.esagono_cliccato.emit(h, MOUSE_BUTTON_LEFT)
+					_clic_esagono(mb.position)
 				_premuto = false
 		accept_event()
 	elif ev is InputEventMouseMotion:
@@ -2860,6 +2848,13 @@ func _gui_input(ev: InputEvent) -> void:
 		zoom_a((ev as InputEventMagnifyGesture).factor)
 	elif ev is InputEventPanGesture:
 		_sposta(-(ev as InputEventPanGesture).delta * 12.0)
+
+## Clic (o tocco semplice) su un esagono della vista 3D.
+func _clic_esagono(pos: Vector2) -> void:
+	var h := _raggio_esagono(pos)
+	if h != "":
+		_imposta_sopra(h)
+		mappa2d.esagono_cliccato.emit(h, MOUSE_BUTTON_LEFT)
 
 func _misura_due_dita() -> void:
 	var k := _tocchi.keys()

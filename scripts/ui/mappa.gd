@@ -57,6 +57,7 @@ var etichette: Dictionary = {}
 ## Linee di vista da mostrare: [{da, a, colore}].
 var linee: Array = []
 # tocco e trascinamento
+var tocco := ToccoMappa.new()
 var _tocchi := {}
 var _pizzico_dist := 0.0
 var _pizzico_centro := Vector2.ZERO
@@ -254,36 +255,24 @@ func poligono(h: String, riduzione := 1.0) -> PackedVector2Array:
 	return pts
 
 func _gui_input(ev: InputEvent) -> void:
-	if ev is InputEventScreenTouch:
-		var st := ev as InputEventScreenTouch
-		if st.pressed:
-			_tocchi[st.index] = st.position
-		else:
-			_tocchi.erase(st.index)
-		if _tocchi.size() >= 2:
-			_multi = true
-			var k := _tocchi.keys()
-			_pizzico_dist = (_tocchi[k[0]] as Vector2).distance_to(_tocchi[k[1]])
-			_pizzico_centro = ((_tocchi[k[0]] as Vector2) + (_tocchi[k[1]] as Vector2)) / 2.0
-		else:
-			_pizzico_dist = 0.0
-	elif ev is InputEventScreenDrag:
-		var sd := ev as InputEventScreenDrag
-		_tocchi[sd.index] = sd.position
-		if _tocchi.size() >= 2:
-			var k := _tocchi.keys()
-			var a: Vector2 = _tocchi[k[0]]
-			var b: Vector2 = _tocchi[k[1]]
-			var d := a.distance_to(b)
-			var centro := (a + b) / 2.0
-			if _pizzico_dist > 1.0 and d > 1.0:
-				zoom_a(d / _pizzico_dist, centro)
-				spostamento += centro - _pizzico_centro
-				_limita()
-				queue_redraw()
-			_pizzico_dist = d
-			_pizzico_centro = centro
-	elif ev is InputEventMouseButton:
+	# dita (iPad): un dito sposta, due dita pizzicano; dopo un gesto a due dita il dito rimasto non sposta
+	var g := tocco.evento(ev)
+	if not g.is_empty():
+		if g["clic"]:
+			_clic_esagono(g["centro"])
+		if g["sposta"] != Vector2.ZERO or g["zoom"] != 1.0:
+			spostamento += g["sposta"]
+			_limita()
+			if g["zoom"] != 1.0:
+				zoom_a(g["zoom"], g["centro"])
+			queue_redraw()
+		accept_event()
+		return
+	# eventi del mouse simulati dal tocco: il tocco è già gestito sopra
+	if ToccoMappa.mouse_finto(ev):
+		accept_event()
+		return
+	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			zoom_a(1.15, mb.position)
@@ -300,12 +289,7 @@ func _gui_input(ev: InputEvent) -> void:
 					_multi = false
 			else:
 				if _premuto and not _trascinato and not _multi:
-					var h := esagono_a(mb.position)
-					if h != "":
-						if h != sopra:
-							sopra = h
-							esagono_sopra.emit(h)
-						esagono_cliccato.emit(h, MOUSE_BUTTON_LEFT)
+					_clic_esagono(mb.position)
 				_premuto = false
 		accept_event()
 	elif ev is InputEventMouseMotion:
@@ -328,6 +312,15 @@ func _gui_input(ev: InputEvent) -> void:
 		spostamento -= (ev as InputEventPanGesture).delta * 12.0
 		_limita()
 		queue_redraw()
+
+## Clic (o tocco semplice) su un esagono della mappa.
+func _clic_esagono(pos: Vector2) -> void:
+	var h := esagono_a(pos)
+	if h != "":
+		if h != sopra:
+			sopra = h
+			esagono_sopra.emit(h)
+		esagono_cliccato.emit(h, MOUSE_BUTTON_LEFT)
 
 # ------------------------------------------------------------------ disegno
 func _draw() -> void:
